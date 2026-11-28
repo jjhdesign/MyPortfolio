@@ -33,6 +33,7 @@
   </script>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <script src="assets/timeline.js?v=2"></script>
   <style>
     * {
       margin: 0;
@@ -79,11 +80,16 @@
     }
 
     .nav-logo {
-      font-size: var(--fs-ui);
-      font-weight: 300;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      color: var(--fg);
       cursor: pointer;
+    }
+
+    .nav-logo svg {
+      display: block;
+      height: 22px;
+      width: auto;
     }
 
     .nav-links {
@@ -336,6 +342,7 @@
       cursor: pointer;
       aspect-ratio: 4/3;
       background: #111;
+      container-type: inline-size;   /* overlay type scales with the card */
     }
 
     .thumb-placeholder {
@@ -354,38 +361,107 @@
       color: #222;
     }
 
+    /* Hover: thumbnail toned down — category / year on top, title fills the full width at the bottom */
     .work-item-overlay {
       position: absolute;
       inset: 0;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      opacity: 0;
-      background: rgba(0, 0, 0, 0.6);
-      transition: opacity 0.22s ease;
+      justify-content: space-between;
+      padding: 2.4cqi 2.4cqi 0;
+      background: rgba(10, 10, 10, 0);
+      color: #fff;
+      transition: background-color 0.35s ease;
       pointer-events: none;
     }
 
     .work-item:hover .work-item-overlay {
-      opacity: 1;
+      background: rgba(10, 10, 10, 0.7);   /* tones the thumbnail down; type on top */
+    }
+
+    .overlay-top {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: max(13px, 3cqi);
+      font-weight: 300;
+      line-height: 1.2;
     }
 
     .overlay-title {
-      font-size: 20px;
+      /* --fit is set per title by fitOverlayTitles(): the size at which it spans the inner width */
+      font-size: calc(var(--fit, 20) * 1cqi);
       font-weight: 400;
-      color: #fff;
-      text-align: center;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      white-space: nowrap;
+      margin: 0 0 -0.06em -0.06em;   /* optical: stem on the edge, baseline near the bottom */
     }
 
-    .overlay-cat {
-      font-size: 20px;
-      font-weight: 300;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.45);
-      text-align: center;
+    /* 2+ lines: wider leading, every line justified edge to edge */
+    .overlay-title.wrap {
+      white-space: normal;
+      word-break: keep-all;
+      line-height: 1.18;
+      margin: 0 0 0.12em 0;
+    }
+
+    .overlay-title.wrap .ln {
+      display: block;
+      white-space: nowrap;
+      text-align: justify;
+      text-align-last: justify;
+    }
+
+    /* MOTION 1 — hover title rises out of the card's bottom edge (each line clipped, staggered) */
+    .ln-clip {
+      display: block;
+      overflow-x: visible;
+      overflow-y: clip;                    /* hide below the line, keep the ink overhang on the sides */
+      padding-bottom: 0.16em;              /* room for descenders inside the clip */
+      margin-bottom: -0.16em;
+    }
+
+    .ln-in {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .ln-in,
+    .overlay-title .ln {
+      transform: translateY(120%);
+      transition: transform 0.45s cubic-bezier(0.4, 0, 0.6, 1);
+    }
+
+    .work-item:hover .ln-in,
+    .work-item:hover .overlay-title .ln {
+      transform: none;
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .work-item:hover .ln-clip:nth-child(2) .ln { transition-delay: 0.06s; }
+    .work-item:hover .ln-clip:nth-child(3) .ln { transition-delay: 0.12s; }
+    .work-item:hover .ln-clip:nth-child(4) .ln { transition-delay: 0.18s; }
+
+    .work-item:hover .overlay-top {
+      opacity: 1;
+      transition: opacity 0.4s ease 0.15s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ln-in,
+      .overlay-title .ln,
+      .work-item:hover .ln-in,
+      .work-item:hover .overlay-title .ln {
+        transform: none;
+        transition: none;
+      }
+
+      .work-item-overlay { transition: none; }
+      .work-item:not(:hover) .overlay-title { visibility: hidden; }
+      .work-item:hover .overlay-top { transition: none; }
     }
 
     .no-results {
@@ -454,6 +530,13 @@
       .detail-images {
         margin: 0;
       }
+    }
+
+    /* main content images: at most 900px wide; wider space becomes equal side margins */
+    .detail-images > img,
+    .detail-images > video {
+      max-width: 900px;
+      align-self: center;
     }
 
     .detail-img-item {
@@ -643,7 +726,7 @@
     }
 
     .about-page {
-      padding: 72px var(--px) 60px;
+      padding: 16px var(--px) 60px;
       max-width: 860px;
     }
 
@@ -659,18 +742,16 @@
       margin-bottom: 60px;
     }
 
+    /* same voice as the Work filters (OVERVIEW / TIMELINE, ALL / BRANDING …) */
     .about-section-label {
-      display: inline-block;
+      display: block;
       font-size: var(--fs-ui);
       font-weight: 300;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.12em;
+      line-height: 1.5;
       text-transform: uppercase;
-      color: var(--muted);
+      color: var(--fg);
       margin-bottom: 28px;
-      text-decoration: underline;
-      text-decoration-thickness: 0.5px;
-      text-underline-offset: 6px;
-      margin-right: -0.2em;
     }
 
     .about-row {
@@ -682,6 +763,7 @@
     }
 
     .about-row-key {
+      font-variant-numeric: tabular-nums;   /* digits line up down the date column */
       font-size: var(--fs-ui);
       font-weight: 300;
       color: var(--muted);
@@ -691,6 +773,29 @@
       font-size: var(--fs-ui);
       font-weight: 300;
       color: #ccc;
+    }
+
+    .about-link {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: #444;
+      text-underline-offset: 4px;
+      transition: text-decoration-color 0.2s;
+    }
+
+    .about-link:hover {
+      text-decoration-color: currentColor;
+    }
+
+    /* organization / role: what you read first, then what you did there */
+    .about-org {
+      color: var(--fg);
+      font-weight: 400;
+    }
+
+    .about-role {
+      color: var(--muted);
+      margin-left: 10px;
     }
 
     @media (max-width: 550px) {
@@ -707,9 +812,86 @@
       }
 
       .about-page {
-        padding: 56px var(--px) 80px;
+        padding: 16px var(--px) 80px;
       }
     }
+
+    /* ABOUT FILTER (기본 / 연표) — same bar as the Work filters, shown only on About */
+    body:not(.on-about) .about-filter,
+    body:not(.on-about) .about-filter-mobile {
+      display: none !important;
+    }
+
+    /* mobile: only two options, so they split the bar in half (same columns as Work's Category / Year) */
+    .about-half {
+      padding: 4px 0;
+      font-size: var(--fs-ui);
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .about-half + .about-half {
+      padding-left: 20px;
+    }
+
+    .about-half.active {
+      color: var(--fg);
+    }
+
+    .about-page.is-timeline {
+      max-width: 1200px;
+    }
+
+    /* 연표 — desktop: vertical timetable (time runs top → bottom, overlaps become columns) */
+    .tl-scroll { overflow-x: auto; padding-top: 12px; }
+    .tl { position: relative; display: grid; grid-template-columns: 120px 1fr; min-width: 760px; font-size: 14px; font-weight: 300; }
+    .tl-axis, .tl-track { position: relative; }
+    .tl-label { position: absolute; left: 0; transform: translateY(-50%); color: var(--muted); font-size: 13px; }
+    .tl-label.now { color: var(--fg); }
+    .tl-line { position: absolute; left: 0; right: 0; height: 1px; background: var(--border); }
+    .tl-line.now { background: var(--fg); }
+    .tl-block {
+      position: absolute; margin-top: 2px;
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 10px 12px; overflow: hidden;
+      background: #161616; border-radius: 4px;
+      transition: background 0.2s;
+    }
+    .tl-block:hover { background: #202020; }
+    .tl-block .t {
+      color: #ddd; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .tl-block .m { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* 연표 — mobile: horizontal (time runs left → right, swipe; overlaps stack as rows) */
+    .tlh-scroll {
+      overflow-x: auto; overscroll-behavior-x: contain;
+      margin: 0 calc(-1 * var(--px)); padding: 0 var(--px) 12px;
+      cursor: grab; scrollbar-width: thin; scrollbar-color: #333 transparent;
+    }
+    .tlh-scroll.dragging { cursor: grabbing; user-select: none; }
+    .tlh-scroll::-webkit-scrollbar { height: 6px; }
+    .tlh-scroll::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    .tlh { position: relative; font-size: 13px; font-weight: 300; }
+    .tlh-label { position: absolute; top: 0; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .tlh-label.now { color: var(--fg); }
+    .tlh-line { position: absolute; top: 22px; bottom: 0; width: 1px; background: var(--border); }
+    .tlh-line.now { background: var(--fg); }
+    .tlh-block { margin-top: 0; justify-content: center; padding: 8px 10px; overflow: visible; clip-path: inset(0 round 4px); }
+    .tlh-block .t, .tlh-block .m { position: sticky; left: 10px; width: max-content; max-width: min(100%, 220px); }
+    .tlh-block .t { -webkit-line-clamp: 3; }
+    .tlh-block .m { font-size: 11px; }
+
+    /* Military: shown only in 연표, as a faint dashed block */
+    .tl-block.t-military { background: transparent; outline: 1px dashed #3a3a3a; outline-offset: -1px; }
+    .tl-block.t-military .t { color: var(--muted); }
+    .tl-block.t-military:hover { background: #111; }
+    .tl-block.t-awards { background: var(--bg); box-shadow: inset 0 0 0 1px #2a2a2a; }
 
     .about-footer {
       width: 100%;
@@ -862,6 +1044,487 @@
         display: flex !important;
       }
     }
+
+    /* PROJECT DETAIL — PC: split view (info panel on the left, images on the right).
+       Mobile/tablet (≤ 930px) keeps the bottom drawer ("View details"). */
+    @media (min-width: 931px) {
+      :root {
+        --split-w: clamp(400px, 35vw, 540px);
+      }
+
+      /* content area = from the divider to the window edge; same gap on both sides of the image */
+      .detail-images {
+        margin: 0 0 0 var(--split-w);
+        padding: 0 var(--px);
+      }
+
+      .detail-drawer.visible,
+      .detail-drawer.visible.open {
+        top: var(--nav-h);               /* full height under the nav, so the divider runs top to bottom */
+        border-right: 1px solid #2a2a2a; /* splits info from content */
+        bottom: 0;
+        right: auto;
+        width: var(--split-w);
+        max-height: none;
+        transform: none;
+        transition: none;
+        overflow-y: auto;
+        scrollbar-width: none;
+        z-index: 97;
+      }
+
+      .detail-drawer.visible::-webkit-scrollbar {
+        width: 0;
+      }
+
+      .detail-drawer.visible .drawer-handle {
+        height: auto;
+        min-height: 0;
+        padding: 72px var(--px) 0;      /* 48px Back row + 24px */
+        border-top: 0;
+        cursor: default;
+        align-items: flex-start;
+      }
+
+      .detail-drawer.visible .drawer-project-title {
+        white-space: normal;
+        line-height: 1.4;
+      }
+
+      .detail-drawer.visible .drawer-toggle-label {
+        display: none;
+      }
+
+      .detail-drawer.visible .drawer-content {
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+      }
+
+      .detail-drawer.visible .drawer-col-meta {
+        order: -1;
+        padding: 28px var(--px) 0;
+        overflow: visible;
+      }
+
+      .detail-drawer.visible .drawer-col-desc {
+        padding: 20px var(--px) 48px;
+        overflow: visible;
+      }
+    }
+
+    /* HEADER: no background band — header text inverts against whatever is behind it */
+    nav,
+    nav.scrolled,
+    .filter-bar,
+    .filter-bar.scrolled,
+    .filter-bar-mobile,
+    .filter-bar-mobile.scrolled,
+    .detail-topbar {
+      background: transparent;
+      mix-blend-mode: difference;
+    }
+
+    nav .nav-link.active,
+    nav .nav-logo,
+    .filter-btn.active,
+    .filter-bar-mobile .dd-value,
+    .about-half.active,
+    .detail-back {
+      color: #fff;
+    }
+
+    .header-gradient {
+      display: none;
+    }
+
+    /* an open dropdown needs a solid panel to stay readable */
+    .filter-bar-mobile:has(.dropdown-panel.open) {
+      mix-blend-mode: normal;
+      background: var(--bg);
+    }
+
+    /* MOTION 2 — thumbnail ⇄ first image morph; the info panel slides in from the left */
+    ::view-transition-group(project-hero) {
+      animation-duration: 0.6s;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    ::view-transition-old(project-hero),
+    ::view-transition-new(project-hero) {
+      height: 100%;
+      object-fit: cover;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 0.35s;
+    }
+
+    @media (min-width: 931px) {
+      .detail-drawer.visible {
+        view-transition-name: detail-info;
+      }
+
+      #page-detail.active .detail-back {
+        view-transition-name: detail-back;
+      }
+
+      #page-detail.active .detail-topbar-meta {
+        view-transition-name: detail-meta;
+      }
+
+      /* category / date on the right rides in from the right edge, mirroring Back */
+      ::view-transition-new(detail-meta) {
+        animation: detail-meta-slide 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      ::view-transition-old(detail-meta) {
+        animation: detail-meta-slide 0.4s cubic-bezier(0.7, 0, 0.84, 0) reverse both;
+      }
+
+      /* Back rides in with the panel: same distance (panel width), same timing */
+      ::view-transition-new(detail-back) {
+        animation: detail-back-slide 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      ::view-transition-old(detail-back) {
+        animation: detail-back-slide 0.4s cubic-bezier(0.7, 0, 0.84, 0) reverse both;
+      }
+
+      /* info panel slides in from the left edge (and back out), no fade */
+      ::view-transition-group(detail-info) {
+        overflow: hidden;
+      }
+
+      ::view-transition-new(detail-info) {
+        animation: detail-info-slide 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      ::view-transition-old(detail-info) {
+        animation: detail-info-slide 0.4s cubic-bezier(0.7, 0, 0.84, 0) reverse both;
+      }
+    }
+
+    @keyframes detail-meta-slide {
+      from { transform: translateX(var(--split-w)); }
+      to { transform: none; }
+    }
+
+    @keyframes detail-back-slide {
+      from { transform: translateX(calc(-1 * var(--split-w))); }
+      to { transform: none; }
+    }
+
+    @keyframes detail-info-slide {
+      from { transform: translateX(-100%); }
+      to { transform: none; }
+    }
+
+    /* MOTION 3 — filter: cards move to their new slots; leaving / entering cards fade and scale */
+    ::view-transition-group(*.vt-card) {
+      animation-duration: 0.55s;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .vt-card { view-transition-class: vt-card; }
+
+    ::view-transition-old(*.vt-card):only-child {
+      animation: card-out 0.3s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    ::view-transition-new(*.vt-card):only-child {
+      animation: card-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+
+    @keyframes card-out {
+      to { opacity: 0; transform: scale(0.96); }
+    }
+
+    @keyframes card-in {
+      from { opacity: 0; transform: scale(0.96); }
+    }
+
+    /* MOTION 5 — on load, the logo's three blocks rise into place one after another */
+    .nav-logo svg {
+      overflow: hidden;                    /* blocks come up from below the logo's baseline */
+    }
+
+    .logo-block {
+      transform-box: fill-box;
+      animation: logo-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .logo-block.b1 { animation-delay: 0.15s; }
+    .logo-block.b2 { animation-delay: 0.25s; }
+    .logo-block.b3 { animation-delay: 0.35s; }
+
+    @keyframes logo-rise {
+      from { transform: translateY(130%); }
+      to { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .logo-block { animation: none; }
+    }
+
+    /* MOTION 4 — Timeline draws itself in time order: each block unrolls along the time axis
+       (top → bottom on PC, left → right on mobile), dates and grid lines appear with it,
+       and the '현재' line is drawn last. */
+    .tl-block,
+    .tlh-block {
+      animation-delay: calc(var(--i, 0) * 0.06s);
+      animation-duration: 0.6s;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      animation-fill-mode: both;
+    }
+
+    .tl-block { animation-name: tl-unroll-v; }
+    .tlh-block { animation-name: tl-unroll-h; }
+
+    @keyframes tl-unroll-v {
+      from { clip-path: inset(0 0 100% 0 round 4px); }
+      to { clip-path: inset(0 0 0 0 round 4px); }
+    }
+
+    @keyframes tl-unroll-h {
+      from { clip-path: inset(0 100% 0 0 round 4px); }
+      to { clip-path: inset(0 0 0 0 round 4px); }
+    }
+
+    .tl-label, .tl-line, .tlh-label, .tlh-line {
+      animation: tl-appear 0.4s ease both;
+      animation-delay: calc(var(--i, 0) * 0.08s);
+    }
+
+    /* grid lines are drawn, not faded: left → right on PC, top → bottom on mobile */
+    .tl-line {
+      animation: tl-draw-h 1.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+      animation-delay: calc(var(--i, 0) * 0.12s);
+      transform-origin: left;
+    }
+
+    .tlh-line {
+      animation: tl-draw-v 1.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+      animation-delay: calc(var(--i, 0) * 0.12s);
+      transform-origin: top;
+    }
+
+    .tl-line.now, .tl-label.now, .tlh-line.now, .tlh-label.now {
+      animation-delay: calc(var(--n, 0) * 0.06s + 0.8s);
+    }
+
+    .tl-line.now {
+      animation-name: tl-draw-h;
+      animation-duration: 1.2s;
+      transform-origin: left;
+    }
+
+    .tlh-line.now {
+      animation-name: tl-draw-v;
+      animation-duration: 1.2s;
+      transform-origin: top;
+    }
+
+    @keyframes tl-appear {
+      from { opacity: 0; }
+    }
+
+    @keyframes tl-draw-h {
+      from { transform: scaleX(0); }
+    }
+
+    @keyframes tl-draw-v {
+      from { transform: scaleY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tl-block, .tlh-block, .tl-label, .tl-line, .tlh-label, .tlh-line { animation: none; }
+    }
+
+
+    /* LAYOUT 2 — horizontal slides: cards side by side, one snaps to the centre at a time */
+    .detail-images.is-slides {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      height: calc(100vh - var(--nav-h) - 48px - 64px);   /* below the Back row, above the controls */
+      padding: 0 var(--px);
+      cursor: grab;
+    }
+
+    .detail-images.is-slides::-webkit-scrollbar { display: none; }
+    .detail-images.is-slides.single { justify-content: center; cursor: default; }
+
+    /* layout 1, one image: centred horizontally and vertically below the Back row */
+    .detail-images.single-v {
+      justify-content: center;
+      min-height: calc(100vh - var(--nav-h));
+      padding-top: 48px;
+      padding-bottom: 48px;
+    }
+
+    #page-detail:has(.single-v) { padding-bottom: 0; }
+
+    @media (max-width: 930px) {
+      .detail-images.single-v {
+        min-height: calc(100svh - 124px - 64px);   /* between the top and the drawer bar */
+        padding-top: 0;
+        padding-bottom: 0;
+      }
+
+      #page-detail:has(.single-v) { padding-bottom: 64px; }
+    }
+    .detail-images.is-slides.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+
+    .detail-images.is-slides > img,
+    .detail-images.is-slides > video {
+      flex: 0 0 auto;
+      width: auto !important;
+      height: 100%;
+      max-width: calc(100% - 2 * var(--px));
+      object-fit: contain;
+      align-self: center;
+      scroll-snap-align: center;
+      border-radius: 10px;
+      -webkit-user-drag: none;
+    }
+
+    .slide-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      padding: 0 var(--px);
+      font-size: var(--fs-ui);
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slide-nav[hidden] { display: none; }
+
+    .slide-btns { display: flex; gap: 8px; }
+
+    .slide-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid #2a2a2a;
+      background: transparent;
+      color: var(--fg);
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .slide-btn:hover { background: #1a1a1a; }
+
+    #page-detail.is-slides { padding-top: 48px; padding-bottom: 64px; }   /* Back row above, mobile drawer bar below */
+
+    @media (min-width: 931px) {
+      .detail-images.is-slides {
+        padding: 0 var(--px);
+      }
+
+      #page-detail.is-slides .slide-nav {
+        margin-left: var(--split-w);
+      }
+
+      #page-detail.is-slides { padding-bottom: 0; }
+    }
+
+    @media (max-width: 930px) {
+      /* fit between the top (124px) + Back row (48) and the controls (64) + drawer bar (64) */
+      .detail-images.is-slides {
+        height: max(300px, calc(100svh - 300px));
+      }
+    }
+
+    /* LAYOUT 2 — full-screen viewer */
+    .detail-images.is-slides > img,
+    .detail-images.is-slides > video {
+      cursor: zoom-in;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lightbox[hidden] { display: none; }
+
+    .lb-strip {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      cursor: grab;
+    }
+
+    .lb-strip::-webkit-scrollbar { display: none; }
+    .lb-strip.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+
+    .lb-slide {
+      flex: 0 0 100%;
+      height: 100%;
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 56px var(--px) 0;
+    }
+
+    .lb-slide img,
+    .lb-slide video {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      -webkit-user-drag: none;
+    }
+
+    .lb-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      padding: 0 var(--px);
+      font-size: var(--fs-ui);
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lb-close {
+      position: absolute;
+      top: 20px;
+      right: var(--px);
+      background: none;
+      border: 0;
+      font: inherit;
+      font-size: var(--fs-ui);
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      color: #ccc;
+      cursor: pointer;
+    }
+
+    .lb-close:hover { color: var(--fg); }
   </style>
 </head>
 
@@ -870,7 +1533,13 @@
   <div class="header-gradient" id="header-gradient"></div>
 
   <nav id="main-nav">
-    <div class="nav-logo" onclick="showPage('work')">Jaehyun Jeong</div>
+    <div class="nav-logo" onclick="showPage('work')" role="link" aria-label="Jaehyun Jeong — Work">
+      <svg viewBox="0 0 98.9763 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path class="logo-block b1" d="M14.7881 14.8516H23.9043V24H14.7559V19.3945H0V4.60547H14.7881V14.8516Z"/>
+        <path class="logo-block b2" d="M47.9053 24H23.9053V0H47.9053V24Z"/>
+        <path class="logo-block b3" d="M75.0388 7.48828H84.1872V4.66797H98.9763V19.457H84.1872V16.6367H75.0388V24H51.0398V0H75.0388V7.48828Z"/>
+      </svg>
+    </div>
     <div class="nav-links">
       <span class="nav-link active" id="nav-work" onclick="showPage('work')">Work</span>
       <span class="nav-link" id="nav-about" onclick="showPage('about')">About</span>
@@ -943,6 +1612,22 @@
     </div>
   </div>
 
+  <!-- About filter (기본 / 연표) -->
+  <div class="filter-bar about-filter" id="about-filter">
+    <div class="filter-row">
+      <div class="filter-btns">
+        <span class="filter-btn active" data-tab="basic">Overview</span>
+        <span class="filter-btn" data-tab="timeline">Timeline</span>
+      </div>
+    </div>
+  </div>
+  <div class="filter-bar-mobile about-filter-mobile" id="about-filter-mobile">
+    <div class="filter-triggers">
+      <span class="about-half active" data-tab="basic">Overview</span>
+      <span class="about-half" data-tab="timeline">Timeline</span>
+    </div>
+  </div>
+
   <main>
     <div class="page active" id="page-work">
       <div class="work-grid" id="work-grid"></div>
@@ -955,8 +1640,6 @@
           <div class="about-section-label">Profile</div>
           <div class="about-row"><span class="about-row-key">Birth</span><span class="about-row-val">2002.05.10</span>
           </div>
-          <div class="about-row"><span class="about-row-key">Phone</span><span
-              class="about-row-val">010-9880-8014</span></div>
           <div class="about-row"><span class="about-row-key">Email</span><span
               class="about-row-val">bogus_j@naver.com</span></div>
         </div>
@@ -1002,10 +1685,30 @@
         <span class="detail-topbar-meta" id="detail-topbar-meta"></span>
       </div>
       <div class="detail-images" id="detail-images"></div>
+      <div class="slide-nav" id="slide-nav" hidden>
+        <span class="slide-count" id="slide-count"></span>
+        <span class="slide-btns">
+          <button class="slide-btn" id="slide-prev" aria-label="Previous">&larr;</button>
+          <button class="slide-btn" id="slide-next" aria-label="Next">&rarr;</button>
+        </span>
+      </div>
     </div>
   </main>
 
   <div class="scroll-top-btn" id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr;</div>
+
+  <!-- LAYOUT 2 full-screen viewer -->
+  <div class="lightbox" id="lightbox" hidden>
+    <div class="lb-strip" id="lb-strip"></div>
+    <div class="lb-bar">
+      <span class="slide-count" id="lb-count"></span>
+      <span class="slide-btns">
+        <button class="slide-btn" id="lb-prev" aria-label="Previous">&larr;</button>
+        <button class="slide-btn" id="lb-next" aria-label="Next">&rarr;</button>
+      </span>
+    </div>
+    <button class="lb-close" id="lb-close">CLOSE</button>
+  </div>
 
   <div class="detail-drawer" id="detail-drawer">
     <div class="drawer-handle" onclick="toggleDrawer()">
@@ -1038,6 +1741,17 @@
       }
     }
 
+    // Images under /projects are cached for a year (_headers). Each project's image URLs carry a short hash
+    // of its info.txt, so when a folder's project changes (new project, swapped folders, edited info),
+    // browsers fetch the new images instead of showing the old ones.
+    const mediaVer = {};
+    function hashText(t) {
+      let h = 5381;
+      for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0;
+      return h.toString(36);
+    }
+    const verOf = (y, id) => `12-${mediaVer[`${y}_${id}`] || '0'}`;
+
     window.fallbackMedia = function (el, wDirYear, wId, type, i) {
       if (type === 'detail') return;
       const paths = ['thumbnail.jpg', 'thumbnail.jpeg', 'thumbnail.png', '1.jpg', '1.jpeg', '1.png'];
@@ -1045,7 +1759,7 @@
       el.dataset.idx = idx;
 
       if (idx < paths.length) {
-        const nextUrl = `projects/${wDirYear}/${wId}/${paths[idx]}?v=12`;
+        const nextUrl = `projects/${wDirYear}/${wId}/${paths[idx]}?v=${verOf(wDirYear, wId)}`;
         fetch(nextUrl, { method: 'HEAD' }).then(res => {
           const ct = res.headers.get('content-type') || '';
           if (res.ok && ct.includes('image')) {
@@ -1063,6 +1777,8 @@
     const headerGradient = document.getElementById('header-gradient');
     const filterBarEl = document.getElementById('filter-bar');
     const filterBarMobile = document.getElementById('filter-bar-mobile');
+    const aboutFilterEl = document.getElementById('about-filter');
+    const aboutFilterMobile = document.getElementById('about-filter-mobile');
     const scrollBtn = document.getElementById('scroll-top-btn');
     const drawer = document.getElementById('detail-drawer');
 
@@ -1086,7 +1802,7 @@
       document.getElementById(listId).classList.remove('open');
       document.getElementById(type + '-trigger').classList.remove('open');
       if (type === 'cat') activeCat = value; else activeYear = value;
-      renderGrid();
+      renderGridAnimated();
     }
 
     document.addEventListener('click', e => {
@@ -1097,7 +1813,7 @@
     });
 
     function positionScrollBtn() {
-      const drawerH = drawer.classList.contains('visible') ? 64 : 0;
+      const drawerH = drawer.classList.contains('visible') && !window.matchMedia('(min-width: 931px)').matches ? 64 : 0;
       const openH = drawerOpen ? drawer.offsetHeight : drawerH;
       scrollBtn.style.bottom = (openH + 16) + 'px';
     }
@@ -1108,6 +1824,8 @@
       headerGradient.classList.toggle('scrolled', s);
       filterBarEl.classList.toggle('scrolled', s);
       filterBarMobile.classList.toggle('scrolled', s);
+      aboutFilterEl.classList.toggle('scrolled', s);
+      aboutFilterMobile.classList.toggle('scrolled', s);
       const inDetail = document.getElementById('page-detail').classList.contains('active');
       if (inDetail && window.scrollY > 200) { scrollBtn.classList.add('visible'); positionScrollBtn(); }
       else scrollBtn.classList.remove('visible');
@@ -1120,7 +1838,7 @@
     function setFilter(type, value, el) {
       if (type === 'cat') { activeCat = value; document.querySelectorAll('.filter-row:nth-child(1) .filter-btn').forEach(b => b.classList.remove('active')); }
       else { activeYear = value; document.querySelectorAll('.filter-row:nth-child(2) .filter-btn').forEach(b => b.classList.remove('active')); }
-      el.classList.add('active'); renderGrid();
+      el.classList.add('active'); renderGridAnimated();
     }
 
     // ??? Project Loading Logic ??????????????????????????????????????????????????
@@ -1155,7 +1873,7 @@
 
       const promises = [];
       const config = [
-        { y: 2026, count: 5 },
+        { y: 2026, count: 10 },
         { y: 2025, count: 15 },
         { y: 2024, count: 10 }
       ];
@@ -1211,12 +1929,13 @@
       if (text.trim().startsWith('<') || !text.includes('===')) return null;
 
       // === 瑜?湲곗??쇰줈 ?꾨뒗 硫뷀??곗씠?? ?꾨옒???곸꽭?ㅻ챸 (?뷀꽣 移섎㈃ ?⑤씫 ?섎돣)
+      mediaVer[`${dirYear}_${id}`] = hashText(text);
       const parts = text.split('===');
       const metaText = parts[0];
       const descText = parts[1] ? parts[1].trim() : '';
 
       const metaLines = metaText.split('\n');
-      let title = '', category = '', contribution = '', client = '', color = '#111', award = '';
+      let title = '', category = '', contribution = '', client = '', color = '#111', award = '', layout = '1';
       let dateDisplay = ''; // 상세 날짜 표시용
       let year = String(dirYear); // 필터링용 연도는 폴더 이름으로 고정
 
@@ -1231,11 +1950,35 @@
           if (key === 'client' || key === 'type') client = val;
           if (key === 'color') color = val;
           if (key === 'award') award = val;
+          if (key === '유형' && val.trim() === '2') layout = '2';   // 1: vertical scroll (default) · 2: horizontal slides
           if ((key === 'year' || key === 'date') && val) dateDisplay = val;
         }
       });
 
-      return { uid: dirYear + '_' + id, id, dirYear, title: title || `Project ${id}`, category: category || 'Uncategorized', year: year, dateDisplay: dateDisplay || year, color, desc: descText, contribution, client, award };
+      return { uid: dirYear + '_' + id, id, dirYear, title: title || `Project ${id}`, category: category || 'Uncategorized', year: year, dateDisplay: dateDisplay || year, color, desc: descText, contribution, client, award, layout };
+    }
+
+    // MOTION 3 — filtering: cards that stay slide to their new place, removed ones fade out,
+    // new ones fade in (View Transitions API, one name per card only while the change runs).
+    function nameCards(on) {
+      document.querySelectorAll('.work-item').forEach(el => {
+        el.style.viewTransitionName = on ? 'card-' + el.dataset.uid : '';
+        el.classList.toggle('vt-card', on);
+      });
+    }
+
+    function renderGridAnimated() {
+      if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return renderGrid();
+      nameCards(true);
+      const vt = document.startViewTransition(async () => {
+        renderGrid();
+        nameCards(true);
+        // let the re-created thumbnails decode first (they're cached), so cards don't flash empty
+        const imgs = [...document.querySelectorAll('.work-item img')].slice(0, 12);
+        await Promise.race([Promise.all(imgs.map(i => i.decode().catch(() => { }))), new Promise(r => setTimeout(r, 300))]);
+      });
+      vt.ready.catch(() => { });          // skipped (e.g. tab hidden): the DOM still updates
+      vt.finished.finally(() => nameCards(false));
     }
 
     function renderGrid() {
@@ -1248,22 +1991,119 @@
 
       filtered.forEach(w => {
         const item = document.createElement('div');
-        item.className = 'work-item'; item.style.background = w.color;
+        item.className = 'work-item'; item.style.background = w.color; item.dataset.uid = w.uid;
 
         // 썸네일 처리: .jpg -> .png -> .gif 시도, 전부 없으면 화면에서 숨김
         item.innerHTML = `
       <div class="thumb-placeholder">
-        <img src="projects/${w.dirYear}/${w.id}/thumbnail.jpg?v=12" alt="${w.title}" style="width:100%; height:100%; object-fit:cover; display:block;" 
+        <img src="projects/${w.dirYear}/${w.id}/thumbnail.jpg?v=${verOf(w.dirYear, w.id)}" alt="${w.title}" style="width:100%; height:100%; object-fit:cover; display:block;" 
              onerror="window.fallbackMedia(this, '${w.dirYear}', '${w.id}', 'thumb')">
       </div>
       <div class="work-item-overlay">
+        <div class="overlay-top"><span>${w.category}</span><span>${w.year}</span></div>
         <div class="overlay-title">${w.title}</div>
-        <div class="overlay-cat">${w.category}&nbsp;&nbsp;${w.year}</div>
       </div>`;
-        item.addEventListener('click', () => showDetail(w.uid));
+        item.addEventListener('click', () => openDetail(w.uid, item));
         grid.appendChild(item);
       });
+      fitOverlayTitles();
     }
+
+    // Size each hover title so it spans the card's inner width (in cqi, so it follows the card size).
+    // Very long titles would get tiny on one line: below MIN they wrap at MIN instead.
+    // Glyph side bearings: letters don't start/end exactly at their box (M vs y vs T), so fitting the
+    // box leaves uneven margins. Measure the ink instead. Values in em.
+    const inkCtx = document.createElement('canvas').getContext('2d');
+    function inkOf(text, el) {
+      const cs = getComputedStyle(el);
+      inkCtx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+      inkCtx.letterSpacing = '-4px';                               // -0.04em at 100px
+      const m = inkCtx.measureText(text);
+      const left = -m.actualBoundingBoxLeft / 100;                 // ink starts this far right of the origin
+      const width = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / 100;
+      const chars = [...text];
+      inkCtx.letterSpacing = '0px';
+      const lastM = inkCtx.measureText(chars[chars.length - 1]);
+      const right = (lastM.width - lastM.actualBoundingBoxRight) / 100; // blank after the last glyph's ink
+      return { left, right, width };
+    }
+
+    function fitOverlayTitles() {
+      const INNER = 100 - 2 * 2.4, MAX = 60, MIN = 12;   // MAX keeps 2–3 letter titles inside the 4:3 card
+      document.querySelectorAll('.overlay-title').forEach(t => {
+        if (!t.dataset.text) t.dataset.text = t.textContent;
+        t.textContent = t.dataset.text;
+        t.classList.remove('wrap');
+        t.style.marginLeft = '';
+        const ink = inkOf(t.dataset.text, t);
+        const fit = INNER / Math.max(ink.width, 0.01);              // ink spans the inner width exactly
+        if (fit < MIN) { t.style.setProperty('--fit', MIN); t.classList.add('wrap'); justifyLines(t); }
+        else {
+          const f = Math.min(MAX, fit);
+          t.style.setProperty('--fit', f.toFixed(2));
+          t.style.marginLeft = `${-ink.left}em`;                     // ink starts on the padding line
+          t.innerHTML = `<span class="ln-clip"><span class="ln-in">${t.dataset.text}</span></span>`;
+        }
+      });
+    }
+
+    // Wrapped titles: choose where the lines break so they come out close in length,
+    // size the type so the longest line spans the card, then justify the small remainder
+    // (word gaps on lines with spaces, letters on a single-word line).
+    function justifyLines(t) {
+      const words = t.dataset.text.split(/\s+/).filter(Boolean);
+      const BASE = parseFloat(t.style.getPropertyValue('--fit'));       // cqi, measured at this size
+      const LEAD = 1.18, MAX_H = 60, MAX_LINES = 4;                       // block height cap in cqi
+      const inner = t.clientWidth;
+
+      // measure each word and a space at BASE
+      t.innerHTML = words.map(w => `<span class="w" style="white-space:nowrap">${w}</span>`).join('<span class="sp"> </span>');
+      const ww = [...t.querySelectorAll('.w')].map(e => e.getBoundingClientRect().width);
+      const sp = t.querySelector('.sp') ? t.querySelector('.sp').getBoundingClientRect().width : 0;
+      const lineW = (a, b) => ww.slice(a, b).reduce((x, y) => x + y, 0) + sp * (b - a - 1);
+
+      // try every way to split the words into 2..MAX_LINES lines
+      let best = null;
+      const n = words.length;
+      const tryCuts = (cuts) => {
+        const bounds = [0, ...cuts, n];
+        const lines = bounds.slice(1).map((b, i) => [bounds[i], b]);
+        const widths = lines.map(([a, b]) => lineW(a, b));
+        const longest = Math.max(...widths);
+        let fit = BASE * inner / longest;                                  // longest line spans the card
+        fit = Math.min(fit, MAX_H / (lines.length * LEAD));                // keep clear of category / year
+        const scale = fit / BASE;
+        // slack each line would have to justify, as a share of the width; single-word lines cost more
+        const score = lines.reduce((acc, [a, b], i) => {
+          const slack = 1 - widths[i] * scale / inner;
+          return acc + slack * slack * (b - a === 1 ? 4 : 1);
+        }, 0) - fit * 0.015;                                               // also prefer bigger type
+        if (!best || score < best.score) best = { score, lines, fit };
+      };
+      const rec = (start, left, cuts) => {
+        if (left === 0) return tryCuts(cuts);
+        for (let c = start + 1; c <= n - left; c++) rec(c, left - 1, [...cuts, c]);
+      };
+      for (let k = 2; k <= Math.min(MAX_LINES, n); k++) rec(0, k - 1, []);
+      if (!best) { best = { lines: [[0, n]], fit: BASE * inner / lineW(0, n) }; }
+
+      t.style.setProperty('--fit', best.fit.toFixed(2));
+      t.innerHTML = best.lines.map(([a, b]) => `<span class="ln-clip"><span class="ln">${words.slice(a, b).join(' ')}</span></span>`).join('');
+      const em = parseFloat(getComputedStyle(t).fontSize);
+      t.querySelectorAll('.ln').forEach(ln => {
+        const ink = inkOf(ln.textContent, t);
+        const L = ink.left * em, R = ink.right * em;
+        ln.style.marginLeft = `${-L}px`;
+        ln.style.width = `${inner + L + R}px`;                             // ink edge to ink edge = inner
+        if (ln.textContent.includes(' ')) return;                          // word gaps do the justifying
+        const chars = [...ln.textContent].length;
+        const textW = ink.width * em;
+        if (chars > 1 && textW < inner) ln.style.letterSpacing = `calc(-0.04em + ${(inner - textW) / (chars - 1)}px)`;
+      });
+    }
+    document.fonts && document.fonts.ready.then(() => { if (document.querySelector('.overlay-title')) fitOverlayTitles(); });
+    let fitTimer;
+    window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitOverlayTitles, 150); });
 
     function closeMobileMenuAndShowPage(page) {
       document.getElementById('mobile-menu').classList.remove('open');
@@ -1271,6 +2111,7 @@
     }
 
     function showPage(page) {
+      document.body.classList.toggle('on-about', page === 'about');
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('page-' + page).classList.add('active');
       document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
@@ -1300,12 +2141,13 @@
         headerGradient.classList.remove('detail-mode');
         filterBarEl.style.display = 'none'; filterBarMobile.style.display = 'none';
         drawer.classList.remove('visible'); drawer.classList.remove('open');
-        document.querySelector('main').style.marginTop = 'var(--nav-h)';
+        document.querySelector('main').style.marginTop = '';
         scrollBtn.classList.remove('visible');
+        window.scrollTo(0, 0);
       }
     }
 
-    function showDetail(uid) {
+    async function showDetail(uid, opts = {}) {
       const w = works.find(x => x.uid === uid);
       if (!w) return;
 
@@ -1325,44 +2167,54 @@
 
       const imgContainer = document.getElementById('detail-images');
       imgContainer.innerHTML = '';
+      setDetailLayout(w.layout);
 
-      async function loadNext(i, failCount = 0) {
-        if (i > 100 || failCount >= 5) return; // 상한선 (연속 5번 없으면 중단)
-        const formats = ['jpg', 'jpeg', 'png', 'gif', 'mp4'];
-        let found = false;
-
-        for (const ext of formats) {
-          const url = `projects/${w.dirYear}/${w.id}/${i}.${ext}?v=12`;
+      // find media i (first matching extension) → { url, ext } or null
+      async function findMedia(i) {
+        for (const ext of ['jpg', 'jpeg', 'png', 'gif', 'mp4']) {
+          const url = `projects/${w.dirYear}/${w.id}/${i}.${ext}?v=${verOf(w.dirYear, w.id)}`;
           try {
             const res = await fetch(url, { method: 'HEAD' });
             const ct = res.headers.get('content-type') || '';
-            if (res.ok && !ct.includes('html')) {
-              if (ext === 'mp4') {
-                const vid = document.createElement('video');
-                vid.autoplay = true; vid.loop = true; vid.muted = true; vid.playsInline = true;
-                vid.style.width = '100%'; vid.style.display = 'block';
-                vid.src = url;
-                imgContainer.appendChild(vid);
-              } else {
-                const img = document.createElement('img');
-                img.style.width = '100%'; img.style.display = 'block';
-                img.src = url;
-                imgContainer.appendChild(img);
-              }
-              found = true;
-              break;
-            }
+            if (res.ok && !ct.includes('html')) return { url, ext };
           } catch (e) { }
         }
-
-        if (found) {
-          loadNext(i + 1, 0); // 찾으면 카운트 리셋
-        } else {
-          loadNext(i + 1, failCount + 1); // 못 찾으면 카운트 증가 후 다음 인덱스 시도
-        }
+        return null;
       }
 
-      loadNext(1);
+      function addMedia({ url, ext }) {
+        let el;
+        if (ext === 'mp4') {
+          el = document.createElement('video');
+          el.autoplay = true; el.loop = true; el.muted = true; el.playsInline = true;
+        } else {
+          el = document.createElement('img');
+        }
+        el.style.width = '100%'; el.style.display = 'block';
+        el.src = url;
+        imgContainer.appendChild(el);
+        return el;
+      }
+
+      async function loadNext(i, failCount = 0) {
+        if (i > 100 || failCount >= 5) return; // 상한선 (연속 5번 없으면 중단)
+        const found = await findMedia(i);
+        if (found) addMedia(found);
+        loadNext(i + 1, found ? 0 : failCount + 1); // 찾으면 카운트 리셋, 못 찾으면 증가
+      }
+
+      // Hero morph (MOTION 2): wait briefly for the first image so the thumbnail can turn into it.
+      let next = 1;
+      if (opts.hero) {
+        const first = await Promise.race([findMedia(1), new Promise(r => setTimeout(() => r(null), 700))]);
+        if (first) {
+          const el = addMedia(first);
+          if (el.tagName === 'IMG') await Promise.race([el.decode().catch(() => { }), new Promise(r => setTimeout(r, 500))]);
+          el.style.viewTransitionName = 'project-hero';
+          next = 2;
+        }
+      }
+      loadNext(next);
 
       if (!isPopState) {
         history.pushState({ page: 'detail', uid }, '', '#detail-' + uid);
@@ -1372,13 +2224,154 @@
       showPage('detail'); window.scrollTo(0, 0);
     }
 
+    const splitDetailMq = window.matchMedia('(min-width: 931px)');
+
     function toggleDrawer() {
+      if (splitDetailMq.matches) return; // PC: info is always visible in the split panel
       drawerOpen = !drawerOpen;
       drawer.classList.toggle('open', drawerOpen);
       document.getElementById('drawer-toggle-label').textContent = drawerOpen ? 'Close' : 'View details';
     }
 
+    // LAYOUT 2 — horizontal slides (유형: 2 in info.txt). Swipe / trackpad / drag / wheel / arrow keys.
+    const slideStrip = document.getElementById('detail-images');
+    const slideNav = document.getElementById('slide-nav');
+    function setDetailLayout(layout) {
+      const slides = layout === '2';
+      slideStrip.classList.toggle('is-slides', slides);
+      document.getElementById('page-detail').classList.toggle('is-slides', slides);
+      slideStrip.scrollLeft = 0;
+      updateSlideCount();
+    }
+    const slideItems = () => [...slideStrip.children];
+    function currentSlide() {
+      const mid = slideStrip.getBoundingClientRect().left + slideStrip.clientWidth / 2;
+      let best = 0, d = Infinity;
+      slideItems().forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        const dist = Math.abs(r.left + r.width / 2 - mid);
+        if (dist < d) { d = dist; best = i; }
+      });
+      return best;
+    }
+    function updateSlideCount() {
+      const n = slideItems().length;
+      const slides = slideStrip.classList.contains('is-slides');
+      // a single image: centre it, no arrows or count
+      slideStrip.classList.toggle('single', slides && n <= 1);
+      // layout 1 with a single image: centre it in the content area, both ways
+      slideStrip.classList.toggle('single-v', !slides && n === 1);
+      slideNav.hidden = !slides || n <= 1;
+      document.getElementById('slide-count').textContent = n ? `${currentSlide() + 1} / ${n}` : '';
+    }
+    function goSlide(step) {
+      const items = slideItems();
+      const target = items[Math.max(0, Math.min(items.length - 1, currentSlide() + step))];
+      if (target) target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+    document.getElementById('slide-prev').addEventListener('click', () => goSlide(-1));
+    document.getElementById('slide-next').addEventListener('click', () => goSlide(1));
+    slideStrip.addEventListener('scroll', () => { if (slideStrip.classList.contains('is-slides')) updateSlideCount(); }, { passive: true });
+    new MutationObserver(updateSlideCount).observe(slideStrip, { childList: true });
+    // a plain mouse wheel (vertical) moves the slides sideways
+    slideStrip.addEventListener('wheel', e => {
+      if (!slideStrip.classList.contains('is-slides') || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      slideStrip.scrollLeft += e.deltaY;
+    }, { passive: false });
+    document.addEventListener('keydown', e => {
+      if (!slideStrip.classList.contains('is-slides') || !document.getElementById('page-detail').classList.contains('active')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); goSlide(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goSlide(-1); }
+    });
+    if (window.Timeline) Timeline.enableDrag(slideStrip);   // mouse drag to scroll
+
+    // Full-screen viewer: click a slide → see it as large as the screen allows, keep flipping there
+    const lb = document.getElementById('lightbox');
+    const lbStrip = document.getElementById('lb-strip');
+    const lbIndex = () => Math.round(lbStrip.scrollLeft / Math.max(lbStrip.clientWidth, 1));
+    const lbCount = () => { document.getElementById('lb-count').textContent = `${lbIndex() + 1} / ${lbStrip.children.length}`; };
+    const lbGo = step => {
+      const i = Math.max(0, Math.min(lbStrip.children.length - 1, lbIndex() + step));
+      lbStrip.scrollTo({ left: i * lbStrip.clientWidth, behavior: 'smooth' });
+    };
+    function openLightbox(index) {
+      lbStrip.innerHTML = slideItems().map(el => `<div class="lb-slide">${el.tagName === 'VIDEO'
+        ? `<video src="${el.src}" autoplay muted loop playsinline></video>` : `<img src="${el.src}" alt="">`}</div>`).join('');
+      document.body.style.overflow = 'hidden';               // page scrollbar goes away first…
+      lb.hidden = false;
+      lbStrip.scrollLeft = index * lbStrip.clientWidth;      // …reading clientWidth lays out the final width
+      lbCount();
+      lb.querySelector('.lb-bar').style.visibility = lbStrip.children.length > 1 ? '' : 'hidden';
+    }
+    function closeLightbox() {
+      const i = lbIndex();
+      lb.hidden = true;
+      document.body.style.overflow = '';
+      lbStrip.innerHTML = '';
+      const target = slideItems()[i];                         // land on the same slide behind it
+      if (target) target.scrollIntoView({ inline: 'center', block: 'nearest' });
+    }
+    slideStrip.addEventListener('click', e => {
+      if (!slideStrip.classList.contains('is-slides')) return;
+      const item = e.target.closest('#detail-images > *');
+      if (item) openLightbox(slideItems().indexOf(item));
+    });
+    lbStrip.addEventListener('scroll', lbCount, { passive: true });
+    lbStrip.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      lbStrip.scrollLeft += e.deltaY;
+    }, { passive: false });
+    document.getElementById('lb-prev').addEventListener('click', () => lbGo(-1));
+    document.getElementById('lb-next').addEventListener('click', () => lbGo(1));
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', e => {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); lbGo(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopImmediatePropagation(); lbGo(-1); }
+    }, true);
+    if (window.Timeline) Timeline.enableDrag(lbStrip);
+    window.addEventListener('resize', () => { if (!lb.hidden) lbStrip.scrollLeft = lbIndex() * lbStrip.clientWidth; });
+
+    // MOTION 2 — the clicked thumbnail turns into the project's first image (View Transitions API).
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const canMorph = () => document.startViewTransition && !reduceMotion.matches;
+    const clearHeroNames = () => document.querySelectorAll('[style*="view-transition-name"]').forEach(el => el.style.viewTransitionName = '');
+
+    function openDetail(uid, item) {
+      const thumb = item && item.querySelector('img');
+      if (!canMorph() || !thumb) return showDetail(uid);
+      thumb.style.viewTransitionName = 'project-hero';
+      const vt = document.startViewTransition(async () => {
+        thumb.style.viewTransitionName = '';
+        await showDetail(uid, { hero: true });
+      });
+      vt.ready.catch(() => { });          // skipped (e.g. tab hidden): the DOM still updates
+      vt.finished.finally(clearHeroNames);
+    }
+
     function closeDetail() {
+      const hero = document.querySelector('#detail-images > :first-child');
+      const uid = history.state && history.state.uid;
+      if (!canMorph() || !hero || !uid) return closeDetailNow();
+      hero.style.viewTransitionName = 'project-hero';
+      const vt = document.startViewTransition(() => {
+        hero.style.viewTransitionName = '';
+        closeDetailNow();
+        const card = document.querySelector(`.work-item[data-uid="${uid}"]`);
+        if (card) {
+          card.scrollIntoView({ block: 'center' });
+          const img = card.querySelector('img');
+          if (img) img.style.viewTransitionName = 'project-hero';
+        }
+      });
+      vt.ready.catch(() => { });          // skipped (e.g. tab hidden): the DOM still updates
+      vt.finished.finally(clearHeroNames);
+    }
+
+    function closeDetailNow() {
       drawerOpen = false; drawer.classList.remove('open');
       scrollBtn.classList.remove('visible'); showPage('work');
     }
@@ -1394,53 +2387,137 @@
       isPopState = false;
     });
 
+    // MOTION 5 cleanup: the logo is split into 3 pieces only to animate them; once they land,
+    // put back the original 2-path logo so no hairline shows where the pieces meet.
+    (() => {
+      const svg = document.querySelector('.nav-logo svg');
+      const ORIGINAL = `
+        <path d="M75.0388 7.48828H84.1872V4.66797H98.9763V19.457H84.1872V16.6367H75.0388V24H51.0398V0H75.0388V7.48828Z"/>
+        <path d="M14.7881 14.8516H23.9043V24H14.7559V19.3945H0V4.60547H14.7881V14.8516ZM47.9053 24H23.9053V0H47.9053V24Z"/>`;
+      const restore = () => { svg.innerHTML = ORIGINAL; };
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return restore();
+      const last = svg.querySelector('.logo-block.b3');
+      last.addEventListener('animationend', restore, { once: true });
+      setTimeout(restore, 2000);   // safety net if the animation never runs (e.g. hidden tab)
+    })();
+
     // Initial Call
     initProjects();
     initAbout();
     initFooter();
     history.replaceState({ page: 'work', uid: null }, '', '#work');
 
+    // About: about/about.txt → 기본 tab (sections as rows) + 연표 tab (timeline).
+    // Sections listed in TIMELINE_ONLY appear only in 연표.
+    const TIMELINE_ONLY = ['military'];
+    const TIMELINE_SECTIONS = ['education', 'military', 'experience', 'awards'];
+    const aboutData = { name: 'Jaehyun<br>Jeong', sections: [], social: {} };
+    let aboutTab = 'basic';
+    const aboutMq = window.matchMedia('(max-width: 700px)');
+    const escTl = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
     async function initAbout() {
       try {
         const text = await smartFetchText('about/about.txt');
-        const lines = text.split('\n');
-        let currentSection = '';
-        let aboutHtml = '';
-        let nameLine = 'Jaehyun<br>Jeong';
-
-        lines.forEach(line => {
-          line = line.trim();
+        let current = null;
+        text.split('\n').forEach(raw => {
+          const line = raw.trim();
           if (!line) return;
-
-          if (line.toLowerCase().startsWith('name:')) {
-            nameLine = line.substring(5).trim();
+          if (!current && line.toLowerCase().startsWith('name:')) {
+            aboutData.name = line.substring(5).trim();
           } else if (line.startsWith('[') && line.endsWith(']')) {
-            if (currentSection !== '') {
-              aboutHtml += `</div>`;
-            }
-            currentSection = line.substring(1, line.length - 1);
-            aboutHtml += `<div class="about-section"><div class="about-section-label">${currentSection}</div>`;
-          } else {
-            if (currentSection === '') return;
-            const colonIdx = line.indexOf(':');
-            if (colonIdx > -1) {
-              const k = line.substring(0, colonIdx).trim();
-              const v = line.substring(colonIdx + 1).trim();
-              aboutHtml += `<div class="about-row"><span class="about-row-key">${k}</span><span class="about-row-val">${v}</span></div>`;
-            } else {
-              aboutHtml += `<div class="about-row"><span class="about-row-val" style="grid-column:1/-1;">${line}</span></div>`;
-            }
+            current = { name: line.substring(1, line.length - 1), rows: [] };
+            aboutData.sections.push(current);
+          } else if (current) {
+            const i = line.indexOf(':');
+            current.rows.push(i > -1 ? [line.substring(0, i).trim(), line.substring(i + 1).trim()] : [null, line]);
           }
         });
-
-        if (currentSection !== '') aboutHtml += `</div>`;
-
-        document.getElementById('about-dynamic').innerHTML = `
-      <div class="about-name">${nameLine}</div>
-      ${aboutHtml}
-    `;
+        try {
+          (await smartFetchText('about/social.txt')).split('\n').forEach(line => {
+            const i = line.indexOf(':');
+            if (i > -1) aboutData.social[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
+          });
+        } catch (e) { }
+        renderAbout();
+        aboutMq.addEventListener('change', () => { if (aboutTab === 'timeline') renderAbout(); });
       } catch (e) { }
     }
+
+    // "2026.01 —" → "2026.01 – Present", "2025.03 — 2025.12" → "2025.03 – 2025.12"; other keys unchanged
+    function formatAboutKey(k) {
+      const m = String(k).match(/^(\d{4}\.\d{1,2})\s*(?:[~\-–—]\s*(\d{4}\.\d{1,2})?)?$/);
+      if (!m) return k;
+      const open = /[~\-–—]\s*$/.test(k);
+      return m[2] ? `${m[1]} – ${m[2]}` : open ? `${m[1]} – Present` : m[1];
+    }
+
+    // "Organization | Role" → organization in white, role in grey (about.txt uses " | " to split them)
+    // entries with no role (e.g. MOVE, a school) are still an organization; Profile values stay plain
+    function formatAboutVal(v, section) {
+      const i = String(v).indexOf(' | ');
+      if (i < 0) return section.toLowerCase() === 'profile' ? v : `<span class="about-org">${v}</span>`;
+      return `<span class="about-org">${v.slice(0, i)}</span><span class="about-role">${v.slice(i + 3)}</span>`;
+    }
+
+    // Profile: email opens a new mail, and Instagram / Behance (from about/social.txt) sit right under it
+    function profileRows(rows) {
+      const out = rows.map(([k, v]) => k && k.toLowerCase() === 'email'
+        ? [k, `<a class="about-link" href="mailto:${v}">${v}</a>`] : [k, v]);
+      const link = url => `<a class="about-link" href="${url}" target="_blank" rel="noopener">${url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>`;
+      if (aboutData.social.instagram) out.push(['Instagram', link(aboutData.social.instagram)]);
+      if (aboutData.social.behance) out.push(['Behance', link(aboutData.social.behance)]);
+      return out;
+    }
+
+    function renderAboutBasic() {
+      return aboutData.sections
+        .filter(sec => !TIMELINE_ONLY.includes(sec.name.toLowerCase()))
+        .map(sec => `<div class="about-section"><div class="about-section-label">${sec.name}</div>${(sec.name.toLowerCase() === 'profile' ? profileRows(sec.rows) : sec.rows).map(([k, v]) => k !== null
+          ? `<div class="about-row"><span class="about-row-key">${formatAboutKey(k)}</span><span class="about-row-val">${formatAboutVal(v, sec.name)}</span></div>`
+          : `<div class="about-row"><span class="about-row-val" style="grid-column:1/-1;">${v}</span></div>`).join('')}</div>`)
+        .join('');
+    }
+
+    function renderAboutTimeline() {
+      const items = aboutData.sections
+        .filter(sec => TIMELINE_SECTIONS.includes(sec.name.toLowerCase()))
+        .flatMap(sec => sec.rows.map(([k, v]) => {
+          const r = k && Timeline.parseRange(k);
+          if (!r) return null;
+          const kind = sec.name.toLowerCase();
+          const meta = kind === 'awards' ? sec.name : `${sec.name} · ${r.open ? '진행 중' : (r.end - r.start) + '개월'}`;
+          return {
+            ...r, cls: `t-${kind}`, tip: `${escTl(v.replace(' | ', ' '))}&#10;${escTl(k)}`,
+            html: `<span class="t">${escTl(v.replace(' | ', ' '))}</span><span class="m">${escTl(meta)}</span>`,
+          };
+        }))
+        .filter(Boolean);
+      return aboutMq.matches ? Timeline.renderH(items) : Timeline.renderV(items);
+    }
+
+    function renderAbout() {
+      const el = document.getElementById('about-dynamic');
+      el.closest('.about-page').classList.toggle('is-timeline', aboutTab === 'timeline');
+      el.innerHTML = aboutTab === 'timeline' ? renderAboutTimeline() : renderAboutBasic();
+      Timeline.enableDrag(el.querySelector('.tlh-scroll'));
+
+      document.querySelectorAll('#about-filter [data-tab], #about-filter-mobile [data-tab]')
+        .forEach(b => b.classList.toggle('active', b.dataset.tab === aboutTab));
+    }
+
+    function setAboutTab(tab) {
+      if (tab === aboutTab) return;
+      aboutTab = tab;
+      renderAbout();
+      window.scrollTo(0, 0);
+    }
+
+    ['about-filter', 'about-filter-mobile'].forEach(id =>
+      document.getElementById(id).addEventListener('click', e => {
+        const b = e.target.closest('[data-tab]');
+        if (b) setAboutTab(b.dataset.tab);
+      }));
 
     async function initFooter() {
       const year = new Date().getFullYear();
