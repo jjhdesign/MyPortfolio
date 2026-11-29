@@ -1,5 +1,5 @@
 Title: Meins
-Category: UX/UI
+Category: UI/UX
 Date: 2026.06 - 2026.08
 Contribution: Research 16.6%, Design 100%
 Type: Team Project

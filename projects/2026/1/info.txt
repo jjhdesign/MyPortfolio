@@ -1,5 +1,5 @@
 Title: BATON
-Category: UX/UI
+Category: UI/UX
 Date: 2026.04 - 2026.05
 Contribution: Research 20%, Design 100%
 Type: Team Project

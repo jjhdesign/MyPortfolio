@@ -1,5 +1,5 @@
 Title: motipeople
-Category: UX/UI
+Category: UI/UX
 Date: 2026.02 - 2026.07
 Contribution: Design 100%
 Type: Team Project

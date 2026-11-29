@@ -1,5 +1,5 @@
 Title: GROOIT
-Category: UX/UI
+Category: UI/UX
 Date: 2026.11
 Contribution: Research 16%, Design 100%
 Type: Team Project

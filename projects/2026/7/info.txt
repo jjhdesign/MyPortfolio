@@ -1,5 +1,5 @@
 Title: 펴부기 – 거북목 교정 서비스 / Pyeobugi – Posture Care Service
-Category: UX/UI
+Category: UI/UX
 Date: 2026.09 - 2026.11
 Contribution: Research 14%, Design 100%
 Type: Team Project

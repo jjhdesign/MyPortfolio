@@ -1,5 +1,5 @@
 Title: MiRi
-Category: UX/UI
+Category: UI/UX
 Date: 2026.03 - 2026.07
 Contribution: Research&Design 33%
 Type: Team Project
