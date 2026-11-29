@@ -1726,6 +1726,20 @@
     let activeCat = 'all', activeYear = 'all', drawerOpen = false;
     let isPopState = false;
 
+    // Google Analytics: the site is one page, so record each screen as its own page view
+    // (/work, /project/<year>/<id>, /about/overview, /about/timeline) to see paths and time per screen.
+    // The first load is already counted by gtag('config').
+    let lastTracked = '/work';   // the landing screen is Work, already counted by gtag('config')
+    function trackView(path, title) {
+      if (typeof gtag !== 'function' || path === lastTracked) return;
+      lastTracked = path;
+      gtag('event', 'page_view', {
+        page_path: path,
+        page_location: location.origin + path,
+        page_title: title,
+      });
+    }
+
     // 인코딩(UTF-8/EUC-KR) 자동 감지 및 텍스트 로드 함수 (개선판)
     async function smartFetchText(url) {
       const res = await fetch(url, { cache: 'no-store' });
@@ -2110,7 +2124,11 @@
       showPage(page);
     }
 
-    function showPage(page) {
+    function showPage(page, opts = {}) {
+      if (!opts.silent) {
+        if (page === 'work') trackView('/work', 'Work');
+        if (page === 'about') trackView(`/about/${aboutTab === 'timeline' ? 'timeline' : 'overview'}`, `About – ${aboutTab === 'timeline' ? 'Timeline' : 'Overview'}`);
+      }
       document.body.classList.toggle('on-about', page === 'about');
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('page-' + page).classList.add('active');
@@ -2222,6 +2240,7 @@
 
       drawerOpen = false; drawer.classList.remove('open');
       showPage('detail'); window.scrollTo(0, 0);
+      trackView(`/project/${w.dirYear}/${w.id}`, w.title);
     }
 
     const splitDetailMq = window.matchMedia('(min-width: 931px)');
@@ -2296,6 +2315,7 @@
       lbStrip.scrollTo({ left: i * lbStrip.clientWidth, behavior: 'smooth' });
     };
     function openLightbox(index) {
+      if (typeof gtag === 'function') gtag('event', 'open_fullscreen', { page_path: lastTracked, slide: index + 1 });
       lbStrip.innerHTML = slideItems().map(el => `<div class="lb-slide">${el.tagName === 'VIDEO'
         ? `<video src="${el.src}" autoplay muted loop playsinline></video>` : `<img src="${el.src}" alt="">`}</div>`).join('');
       document.body.style.overflow = 'hidden';               // page scrollbar goes away first…
@@ -2509,6 +2529,7 @@
     function setAboutTab(tab) {
       if (tab === aboutTab) return;
       aboutTab = tab;
+      trackView(`/about/${tab === 'timeline' ? 'timeline' : 'overview'}`, `About – ${tab === 'timeline' ? 'Timeline' : 'Overview'}`);
       renderAbout();
       window.scrollTo(0, 0);
     }
