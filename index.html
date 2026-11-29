@@ -70,6 +70,9 @@
       --nav-h: 64px;
     }
 
+    /* the page itself never scrolls sideways (slides / timeline scroll inside their own strips) */
+    html, body { overflow-x: clip; overscroll-behavior-x: none; }
+
     body {
       background: var(--bg);
       color: var(--fg);
@@ -2454,6 +2457,10 @@
     }
     const slideItems = () => [...slideStrip.children];
     function currentSlide() {
+      // the first / last image can never reach the centre, so the strip's own ends count as 1 and n
+      const last = slideItems().length - 1;
+      if (slideStrip.scrollLeft <= 2) return 0;
+      if (slideStrip.scrollLeft >= slideStrip.scrollWidth - slideStrip.clientWidth - 2) return Math.max(last, 0);
       const mid = slideStrip.getBoundingClientRect().left + slideStrip.clientWidth / 2;
       let best = 0, d = Infinity;
       slideItems().forEach((el, i) => {
