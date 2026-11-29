@@ -32,8 +32,10 @@
     gtag('config', 'G-LGS1QTJ3FK');
   </script>
 
+  <meta name="theme-color" content="#0a0a0a">
+
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <script src="assets/timeline.js?v=2"></script>
+  <script src="assets/timeline.js?v=3"></script>
   <style>
     * {
       margin: 0;
@@ -42,10 +44,25 @@
     }
 
     :root {
+      color-scheme: dark;
       --bg: #0a0a0a;
+      --bg-rgb: 10, 10, 10;
       --fg: #fff;
       --muted: #888;
       --border: #1e1e1e;
+      --card: #111;            /* thumbnail / image placeholder behind media */
+      --block: #161616;        /* timeline block */
+      --block-hover: #202020;
+      --btn: #1a1a1a;
+      --btn-hover: #222;
+      --line: #2a2a2a;        /* hairlines: panels, outlined buttons */
+      --line-2: #333;
+      --line-3: #3a3a3a;
+      --link-line: #444;
+      --text-2: #ccc;
+      --text-3: #aaa;
+      --text-4: #ddd;
+      --ph-text: #222;
       --font: 'Pretendard', 'Helvetica Neue', Arial, sans-serif;
       --fs-ui: 15px;
       --fs-lg: 56px;
@@ -152,7 +169,7 @@
     }
 
     .filter-btn:hover {
-      color: #ccc;
+      color: var(--text-2);
     }
 
     .filter-btn.active {
@@ -259,7 +276,7 @@
     }
 
     .dropdown-item:hover {
-      color: #ccc;
+      color: var(--text-2);
     }
 
     .dropdown-item.active {
@@ -341,7 +358,7 @@
       overflow: hidden;
       cursor: pointer;
       aspect-ratio: 4/3;
-      background: #111;
+      background: var(--card);
       container-type: inline-size;   /* overlay type scales with the card */
     }
 
@@ -358,7 +375,7 @@
       font-weight: 300;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #222;
+      color: var(--ph-text);
     }
 
     /* Hover: thumbnail toned down — category / year on top, title fills the full width at the bottom */
@@ -382,13 +399,16 @@
     .overlay-top {
       opacity: 0;
       transition: opacity 0.3s ease;
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;   /* category left · award dead centre · year right */
       gap: 12px;
       font-size: max(13px, 3cqi);
       font-weight: 300;
       line-height: 1.2;
     }
+
+    .overlay-top > :last-child { grid-column: 3; justify-self: end; }
+    .overlay-award { grid-column: 2; text-align: center; white-space: nowrap; }
 
     .overlay-title {
       /* --fit is set per title by fitOverlayTitles(): the size at which it spans the inner width */
@@ -473,7 +493,7 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--muted);
-      background: #111;
+      background: var(--card);
     }
 
     #page-detail {
@@ -501,7 +521,7 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       cursor: pointer;
-      color: #ffffff;
+      color: var(--fg);
       transition: opacity 0.2s;
       pointer-events: auto;
     }
@@ -515,7 +535,7 @@
       font-weight: 300;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: #888888;
+      color: var(--muted);
     }
 
     .detail-images {
@@ -532,16 +552,16 @@
       }
     }
 
-    /* main content images: at most 900px wide; wider space becomes equal side margins */
+    /* main content images: at most 1200px wide; wider space becomes equal side margins */
     .detail-images > img,
     .detail-images > video {
-      max-width: 900px;
+      max-width: 1200px;
       align-self: center;
     }
 
     .detail-img-item {
       width: 100%;
-      background: #111;
+      background: var(--card);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -552,7 +572,7 @@
       font-weight: 300;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #222;
+      color: var(--ph-text);
     }
 
     .scroll-top-btn {
@@ -561,8 +581,8 @@
       z-index: 95;
       width: 44px;
       height: 44px;
-      background: #1a1a1a;
-      border: 1px solid #2a2a2a;
+      background: var(--btn);
+      border: 1px solid var(--line);
       display: none;
       align-items: center;
       justify-content: center;
@@ -573,7 +593,7 @@
     }
 
     .scroll-top-btn:hover {
-      background: #222;
+      background: var(--btn-hover);
       color: var(--fg);
     }
 
@@ -602,6 +622,14 @@
 
     .detail-drawer.open {
       transform: translateY(0%);
+    }
+
+    /* narrow screens: the open sheet stops under the nav (64px) + Back row (48px) instead of covering them */
+    @media (max-width: 930px) {
+      .detail-drawer.open {
+        max-height: calc(100vh - 112px);
+        max-height: calc(100svh - 112px);
+      }
     }
 
     .drawer-handle {
@@ -679,16 +707,19 @@
     }
 
     @media (max-width: 600px) {
+      /* one column: the facts (date, category, …) first, the long description below it (that part scrolls) */
       .drawer-content {
         grid-template-columns: 1fr;
-      }
-
-      .drawer-col-desc {
-        padding: 36px var(--px) 24px var(--px);
+        grid-template-rows: auto minmax(0, 1fr);
       }
 
       .drawer-col-meta {
-        padding: 24px var(--px) 48px var(--px);
+        order: -1;
+        padding: 28px var(--px) 8px var(--px);
+      }
+
+      .drawer-col-desc {
+        padding: 20px var(--px) 48px var(--px);
       }
     }
 
@@ -696,7 +727,7 @@
       font-size: var(--fs-ui);
       font-weight: 300;
       line-height: 1.7;
-      color: #aaa;
+      color: var(--text-3);
       word-break: keep-all;
       overflow-wrap: break-word;
     }
@@ -722,7 +753,7 @@
     .meta-val {
       font-size: var(--fs-ui);
       font-weight: 300;
-      color: #aaa;
+      color: var(--text-3);
     }
 
     .about-page {
@@ -772,13 +803,58 @@
     .about-row-val {
       font-size: var(--fs-ui);
       font-weight: 300;
-      color: #ccc;
+      color: var(--text-2);
+    }
+
+    /* Overview: photo + contact on the left, everything else on the right */
+    .about-basic { display: block; }
+    .about-photo {
+      display: block;
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 4px;
+      margin-bottom: 36px;
+    }
+    .about-side .about-row { grid-template-columns: 84px 1fr; }
+    .about-side .about-row-val { overflow-wrap: anywhere; }
+
+    @media (min-width: 931px) {
+      .about-page:not(.is-timeline) { max-width: none; }
+      .about-basic {
+        display: grid;
+        grid-template-columns: 320px minmax(0, 760px);
+        gap: 96px;
+        align-items: start;
+      }
+      .about-side { position: sticky; top: 176px; }   /* = where it starts, so it never moves while the right side scrolls */
+      .about-photo { max-width: none; }
+    }
+
+    /* one-column widths: tablet = contact rows on the left with the photo on the right; phone = photo across the full width,
+       and the contact rows share the same key / value columns as every other section */
+    @media (min-width: 551px) and (max-width: 930px) {
+      .about-side { display: grid; grid-template-columns: 1fr clamp(140px, 26vw, 200px); column-gap: 32px; align-items: end; }   /* photo narrows so the email never wraps */
+      .about-side > .about-section-label { grid-column: 1 / -1; }
+      .about-side { margin-bottom: 60px; }
+      .about-side > .about-section { grid-column: 1; grid-row: 2; margin-bottom: 0; }   /* contact text on the left … */
+      .about-side > .about-photo {                                                      /* … photo on the right, never taller than the text */
+        grid-column: 2; grid-row: 2; align-self: stretch;
+        height: 0; min-height: 100%; aspect-ratio: auto; margin-bottom: 0;
+        object-position: 50% 30%;
+      }
+      .about-photo { max-width: none; }
+    }
+    @media (max-width: 550px) {
+      .about-photo { max-width: none; }
+      .about-side .about-row { grid-template-columns: 140px 1fr; }
     }
 
     .about-link {
       color: inherit;
       text-decoration: underline;
-      text-decoration-color: #444;
+      text-decoration-color: var(--link-line);
       text-underline-offset: 4px;
       transition: text-decoration-color 0.2s;
     }
@@ -843,7 +919,7 @@
     }
 
     .about-page.is-timeline {
-      max-width: 1200px;
+      max-width: none;   /* lines run the full window width; blocks grow rightwards as overlaps are added */
     }
 
     /* 연표 — desktop: vertical timetable (time runs top → bottom, overlaps become columns) */
@@ -858,25 +934,32 @@
       position: absolute; margin-top: 2px;
       display: flex; flex-direction: column; gap: 4px;
       padding: 10px 12px; overflow: hidden;
-      background: #161616; border-radius: 4px;
-      transition: background 0.2s;
+      background: var(--block); border-radius: 4px;
+      transition: background 0.2s, left 0.8s cubic-bezier(0.22, 1, 0.36, 1), width 0.8s cubic-bezier(0.22, 1, 0.36, 1), height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .tl-block:hover { background: #202020; }
+    .tl-block:hover { background: var(--block-hover); }
     .tl-block .t {
-      color: #ddd; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere;
+      color: var(--text-4); line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .tl-block .m { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* click on a block: its column widens (JS), enough that cut-off text fits; the other columns narrow to pay for it */
+    .tl-block:not(.tlh-block) { cursor: pointer; }
+    .tl-block.grow { z-index: 6; }
+    .tl-block.grow .t, .tl-block.measure .t { display: block; -webkit-line-clamp: unset; overflow: visible; }
+    .tl-block.grow .m, .tl-block.measure .m { overflow: visible; text-overflow: clip; }
+    .tl-block.measure { position: absolute; visibility: hidden; left: 0; top: 0; width: max-content !important; max-width: 340px; height: auto !important; transition: none; animation: none; }
 
     /* 연표 — mobile: horizontal (time runs left → right, swipe; overlaps stack as rows) */
     .tlh-scroll {
       overflow-x: auto; overscroll-behavior-x: contain;
       margin: 0 calc(-1 * var(--px)); padding: 0 var(--px) 12px;
-      cursor: grab; scrollbar-width: thin; scrollbar-color: #333 transparent;
+      cursor: grab; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent;
     }
     .tlh-scroll.dragging { cursor: grabbing; user-select: none; }
     .tlh-scroll::-webkit-scrollbar { height: 6px; }
-    .tlh-scroll::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    .tlh-scroll::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
     .tlh { position: relative; font-size: 13px; font-weight: 300; }
     .tlh-label { position: absolute; top: 0; color: var(--muted); font-size: 11px; white-space: nowrap; }
     .tlh-label.now { color: var(--fg); }
@@ -888,10 +971,10 @@
     .tlh-block .m { font-size: 11px; }
 
     /* Military: shown only in 연표, as a faint dashed block */
-    .tl-block.t-military { background: transparent; outline: 1px dashed #3a3a3a; outline-offset: -1px; }
+    .tl-block.t-military { background: transparent; outline: 1px dashed var(--line-3); outline-offset: -1px; }
     .tl-block.t-military .t { color: var(--muted); }
-    .tl-block.t-military:hover { background: #111; }
-    .tl-block.t-awards { background: var(--bg); box-shadow: inset 0 0 0 1px #2a2a2a; }
+    .tl-block.t-military:hover { background: var(--card); }
+    .tl-block.t-awards { background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
 
     .about-footer {
       width: 100%;
@@ -952,7 +1035,7 @@
       left: 0;
       right: 0;
       height: 180px;
-      background: linear-gradient(to bottom, rgba(10, 10, 10, 0.95) 0%, rgba(10, 10, 10, 0.6) 45%, rgba(10, 10, 10, 0) 100%);
+      background: linear-gradient(to bottom, rgba(var(--bg-rgb), 0.95) 0%, rgba(var(--bg-rgb), 0.6) 45%, rgba(var(--bg-rgb), 0) 100%);
       z-index: 98;
       pointer-events: none;
       opacity: 0;
@@ -990,7 +1073,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(10, 10, 10, 0.98);
+      background: rgba(var(--bg-rgb), 0.98);
       z-index: 200;
       display: flex;
       flex-direction: column;
@@ -1017,7 +1100,7 @@
       font-weight: 300;
       letter-spacing: 0.1em;
       cursor: pointer;
-      color: #ccc;
+      color: var(--text-2);
     }
 
     .mobile-menu-link {
@@ -1025,7 +1108,7 @@
       font-weight: 300;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #888888;
+      color: var(--muted);
       cursor: pointer;
       transition: color 0.2s;
     }
@@ -1061,7 +1144,7 @@
       .detail-drawer.visible,
       .detail-drawer.visible.open {
         top: var(--nav-h);               /* full height under the nav, so the divider runs top to bottom */
-        border-right: 1px solid #2a2a2a; /* splits info from content */
+        border-right: 1px solid var(--line); /* splits info from content */
         bottom: 0;
         right: auto;
         width: var(--split-w);
@@ -1131,7 +1214,7 @@
     .filter-bar-mobile .dd-value,
     .about-half.active,
     .detail-back {
-      color: #fff;
+      color: var(--fg);
     }
 
     .header-gradient {
@@ -1140,6 +1223,32 @@
 
     /* an open dropdown needs a solid panel to stay readable */
     .filter-bar-mobile:has(.dropdown-panel.open) {
+      mix-blend-mode: normal;
+      background: var(--bg);
+    }
+    /* project detail on narrow screens: while the "View details" sheet is open, a black block slides down from the top edge
+       to back the header (nav 64px + Back row 48px). It sits under the header text, whose "difference" blend then reads
+       white on black; closing the sheet slides it back up. */
+    .header-cover {
+      display: none;
+    }
+    @media (max-width: 930px) {
+      .header-cover {
+        display: block;
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: 112px;
+        background: var(--bg);
+        z-index: 97;
+        transform: translateY(-100%);
+        transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: none;
+      }
+      body:has(#detail-drawer.open) .header-cover { transform: translateY(0); }
+    }
+
+    /* … and the nav above it goes solid too, so the header reads as one block instead of a black band under a see-through logo */
+    body:has(.filter-bar-mobile .dropdown-panel.open) nav {
       mix-blend-mode: normal;
       background: var(--bg);
     }
@@ -1338,6 +1447,22 @@
       from { transform: scaleY(0); }
     }
 
+    /* scroll-triggered: with .reveal-on every piece waits (paused at its hidden first frame) until
+       revealTimeline() sees it enter the screen and adds .in; its delay is then set inline per batch */
+    .reveal-on .tl-block:not(.in),
+    .reveal-on .tl-label:not(.in),
+    .reveal-on .tl-line:not(.in),
+    .reveal-on .tlh-label:not(.in),
+    .reveal-on .tlh-line:not(.in) { animation-play-state: paused; }
+
+    /* calm version for scrolling: dates and blocks just fade in (0.3s), no stagger; grid lines still draw themselves */
+    .reveal-on .tl-label, .reveal-on .tlh-label { animation-duration: 0.3s; }
+    .reveal-on .tl-block, .reveal-on .tlh-block {
+      animation-name: tl-appear;
+      animation-duration: 0.3s;
+      animation-timing-function: ease;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .tl-block, .tlh-block, .tl-label, .tl-line, .tlh-label, .tlh-line { animation: none; }
     }
@@ -1391,7 +1516,7 @@
       object-fit: contain;
       align-self: center;
       scroll-snap-align: center;
-      border-radius: 10px;
+      border-radius: 4px;
       -webkit-user-drag: none;
     }
 
@@ -1415,7 +1540,7 @@
     .slide-btn {
       width: 40px;
       height: 40px;
-      border: 1px solid #2a2a2a;
+      border: 1px solid var(--line);
       background: transparent;
       color: var(--fg);
       font-size: 16px;
@@ -1423,7 +1548,7 @@
       transition: background 0.2s;
     }
 
-    .slide-btn:hover { background: #1a1a1a; }
+    .slide-btn:hover { background: var(--btn); }
 
     #page-detail.is-slides { padding-top: 48px; padding-bottom: 64px; }   /* Back row above, mobile drawer bar below */
 
@@ -1520,11 +1645,49 @@
       font-size: var(--fs-ui);
       font-weight: 300;
       letter-spacing: 0.12em;
-      color: #ccc;
+      color: #fff;
+      mix-blend-mode: difference;   /* the letters invert against whatever is behind them, so no shadow needed */
       cursor: pointer;
     }
 
-    .lb-close:hover { color: var(--fg); }
+    .lb-close:hover { opacity: 0.6; }
+
+    /* LAYOUT 1 viewer — images stacked top to bottom, each as wide as 1600px / the screen allows, scroll to read on */
+    @media (min-width: 931px) {
+      .detail-images:not(.is-slides) > img,
+      .detail-images:not(.is-slides) > video { cursor: zoom-in; }
+    }
+
+    .lightbox.scroll .lb-slide img,
+    .lightbox.scroll .lb-slide video { cursor: zoom-out; }   /* click an image to leave the full screen */
+
+    .lightbox.scroll .lb-strip {
+      display: block;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scroll-snap-type: none;
+      cursor: default;
+      outline: none;
+      padding: 64px var(--px) 48px;
+    }
+
+    .lightbox.scroll .lb-bar { display: none; }
+
+    .lightbox.scroll .lb-slide {
+      display: block;
+      height: auto;
+      padding: 0;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .lightbox.scroll .lb-slide img,
+    .lightbox.scroll .lb-slide video {
+      width: 100%;
+      height: auto;
+      max-width: none;
+      max-height: none;
+    }
   </style>
 </head>
 
@@ -1549,6 +1712,7 @@
       <div></div>
     </div>
   </nav>
+  <div class="header-cover" aria-hidden="true"></div>
 
   <div class="mobile-menu-overlay" id="mobile-menu" onclick="if(event.target === this) this.classList.remove('open')">
     <div class="mobile-menu-close" onclick="document.getElementById('mobile-menu').classList.remove('open')">CLOSE</div>
@@ -1682,7 +1846,6 @@
     <div class="page" id="page-detail">
       <div class="detail-topbar">
         <span class="detail-back" onclick="closeDetail()">&larr; Back</span>
-        <span class="detail-topbar-meta" id="detail-topbar-meta"></span>
       </div>
       <div class="detail-images" id="detail-images"></div>
       <div class="slide-nav" id="slide-nav" hidden>
@@ -1949,7 +2112,7 @@
       const descText = parts[1] ? parts[1].trim() : '';
 
       const metaLines = metaText.split('\n');
-      let title = '', category = '', contribution = '', client = '', color = '#111', award = '', layout = '1';
+      let title = '', category = '', contribution = '', client = '', color = '#111', award = '', launched = '', layout = '1';
       let dateDisplay = ''; // 상세 날짜 표시용
       let year = String(dirYear); // 필터링용 연도는 폴더 이름으로 고정
 
@@ -1964,12 +2127,13 @@
           if (key === 'client' || key === 'type') client = val;
           if (key === 'color') color = val;
           if (key === 'award') award = val;
+          if (key === 'launched') launched = val;   // store(s) where the app is live, e.g. "App Store, Google Play"
           if (key === '유형' && val.trim() === '2') layout = '2';   // 1: vertical scroll (default) · 2: horizontal slides
           if ((key === 'year' || key === 'date') && val) dateDisplay = val;
         }
       });
 
-      return { uid: dirYear + '_' + id, id, dirYear, title: title || `Project ${id}`, category: category || 'Uncategorized', year: year, dateDisplay: dateDisplay || year, color, desc: descText, contribution, client, award, layout };
+      return { uid: dirYear + '_' + id, id, dirYear, title: title || `Project ${id}`, category: category || 'Uncategorized', year: year, dateDisplay: dateDisplay || year, color, desc: descText, contribution, client, award, launched, layout };
     }
 
     // MOTION 3 — filtering: cards that stay slide to their new place, removed ones fade out,
@@ -2014,7 +2178,7 @@
              onerror="window.fallbackMedia(this, '${w.dirYear}', '${w.id}', 'thumb')">
       </div>
       <div class="work-item-overlay">
-        <div class="overlay-top"><span>${w.category}</span><span>${w.year}</span></div>
+        <div class="overlay-top"><span>${w.category}</span>${(w.award || w.launched) ? `<span class="overlay-award">${[w.award && 'Awarded', w.launched && 'Launched'].filter(Boolean).join(' · ')}</span>` : ''}<span>${w.year}</span></div>
         <div class="overlay-title">${w.title}</div>
       </div>`;
         item.addEventListener('click', () => openDetail(w.uid, item));
@@ -2165,23 +2329,49 @@
       }
     }
 
+    // "Launched:" line -> links. Write "App Store(https://...), Google Play(https://...)": every store that has a link in
+    // brackets becomes a link, one without stays plain text. Commas inside the brackets are not separators.
+    function launchedToHtml(val) {
+      const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const items = []; let depth = 0, cur = '';
+      for (const ch of String(val || '')) {
+        if (ch === '(' || ch === '（') depth++;
+        if (ch === ')' || ch === '）') depth = Math.max(0, depth - 1);
+        if (ch === ',' && depth === 0) { items.push(cur); cur = ''; } else cur += ch;
+      }
+      items.push(cur);
+      return items.map(it => it.trim()).filter(Boolean).map(it => {
+        const m = it.match(/^(.*?)\s*[(（]\s*(https?:\/\/[^\s)）]+)\s*[)）]$/i);
+        return m && m[1] ? `<a class="about-link" href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}</a>` : esc(it);
+      }).join(', ');
+    }
+
+    // Description text -> HTML: a blank line starts a new paragraph, a plain Enter is a line break (no <br> needed).
+    // Hand-written <br> / </br> tags still work; a newline right after one is ignored so the break is not doubled.
+    function descToHtml(desc) {
+      return String(desc || '').replace(/\r\n?/g, '\n')
+        .split(/\n[ \t]*\n/)
+        .map(p => p.trim())
+        .filter(Boolean)
+        .map(p => `<p>${p.replace(/(<\/?br\s*\/?>)[ \t]*\n/gi, '$1').replace(/\n/g, '<br>')}</p>`)
+        .join('');
+    }
+
     async function showDetail(uid, opts = {}) {
       const w = works.find(x => x.uid === uid);
       if (!w) return;
 
-      document.getElementById('detail-topbar-meta').textContent = (w.category || '') + '  ' + (w.dateDisplay || '');
       document.getElementById('drawer-project-title').textContent = w.title || '';
       document.getElementById('drawer-toggle-label').textContent = 'View details';
 
-      const desc = w.desc || '';
-      const paras = desc.split('\n\n').filter(p => p.trim()).map(p => `<p>${p}</p>`).join('');
-      document.getElementById('drawer-desc').innerHTML = `<div class="drawer-desc">${paras}</div>`;
+      document.getElementById('drawer-desc').innerHTML = `<div class="drawer-desc">${descToHtml(w.desc)}</div>`;
       document.getElementById('drawer-meta').innerHTML = `
     <div class="meta-row"><span class="meta-key">Date</span><span class="meta-val">${w.dateDisplay || '-'}</span></div>
     <div class="meta-row"><span class="meta-key">Category</span><span class="meta-val">${w.category || '-'}</span></div>
     <div class="meta-row"><span class="meta-key">Contribution</span><span class="meta-val">${w.contribution || '-'}</span></div>
     <div class="meta-row"><span class="meta-key">Type</span><span class="meta-val">${w.client || '-'}</span></div>
-    ${w.award ? `<div class="meta-row"><span class="meta-key">Award</span><span class="meta-val">${w.award}</span></div>` : ''}`;
+    ${w.award ? `<div class="meta-row"><span class="meta-key">Award</span><span class="meta-val">${w.award}</span></div>` : ''}
+    ${w.launched ? `<div class="meta-row"><span class="meta-key">Launched</span><span class="meta-val">${launchedToHtml(w.launched)}</span></div>` : ''}`;
 
       const imgContainer = document.getElementById('detail-images');
       imgContainer.innerHTML = '';
@@ -2292,12 +2482,24 @@
     document.getElementById('slide-next').addEventListener('click', () => goSlide(1));
     slideStrip.addEventListener('scroll', () => { if (slideStrip.classList.contains('is-slides')) updateSlideCount(); }, { passive: true });
     new MutationObserver(updateSlideCount).observe(slideStrip, { childList: true });
-    // a plain mouse wheel (vertical) moves the slides sideways
-    slideStrip.addEventListener('wheel', e => {
-      if (!slideStrip.classList.contains('is-slides') || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      e.preventDefault();
-      slideStrip.scrollLeft += e.deltaY;
-    }, { passive: false });
+    // a plain mouse wheel (vertical) turns the slides over one image at a time: one notch = one slide.
+    // A new step needs half a second since the last one, and either a real notch (big delta) or a pause in the wheel
+    // events, so a trackpad's long inertia tail moves a single slide instead of racing through the whole project.
+    function wheelStepper(step) {
+      let flipAt = 0, last = 0;
+      return e => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;   // sideways swipes keep scrolling natively
+        e.preventDefault();
+        const now = performance.now(), gap = now - last;
+        last = now;
+        if (now - flipAt < 500) return;
+        if (gap < 100 && Math.abs(e.deltaY) < 80) return;                   // tail of a trackpad swipe
+        flipAt = now;
+        step(e.deltaY > 0 ? 1 : -1);
+      };
+    }
+    const slideWheel = wheelStepper(goSlide);
+    slideStrip.addEventListener('wheel', e => { if (slideStrip.classList.contains('is-slides')) slideWheel(e); }, { passive: false });
     document.addEventListener('keydown', e => {
       if (!slideStrip.classList.contains('is-slides') || !document.getElementById('page-detail').classList.contains('active')) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); goSlide(1); }
@@ -2314,41 +2516,56 @@
       const i = Math.max(0, Math.min(lbStrip.children.length - 1, lbIndex() + step));
       lbStrip.scrollTo({ left: i * lbStrip.clientWidth, behavior: 'smooth' });
     };
+    const lbScroll = () => lb.classList.contains('scroll');   // layout 1: vertical stack instead of horizontal slides
     function openLightbox(index) {
       if (typeof gtag === 'function') gtag('event', 'open_fullscreen', { page_path: lastTracked, slide: index + 1 });
+      const scroll = !slideStrip.classList.contains('is-slides');
+      lb.classList.toggle('scroll', scroll);
+      // in the stack, reserve each image's height up front so jumping to the clicked one lands right before they load
+      const ratio = el => { const w = el.naturalWidth || el.videoWidth, h = el.naturalHeight || el.videoHeight; return scroll && w && h ? ` style="aspect-ratio:${w}/${h}"` : ''; };
       lbStrip.innerHTML = slideItems().map(el => `<div class="lb-slide">${el.tagName === 'VIDEO'
-        ? `<video src="${el.src}" autoplay muted loop playsinline></video>` : `<img src="${el.src}" alt="">`}</div>`).join('');
+        ? `<video src="${el.src}"${ratio(el)} autoplay muted loop playsinline></video>` : `<img src="${el.src}"${ratio(el)} alt="">`}</div>`).join('');
       document.body.style.overflow = 'hidden';               // page scrollbar goes away first…
       lb.hidden = false;
-      lbStrip.scrollLeft = index * lbStrip.clientWidth;      // …reading clientWidth lays out the final width
-      lbCount();
-      lb.querySelector('.lb-bar').style.visibility = lbStrip.children.length > 1 ? '' : 'hidden';
+      if (scroll) {
+        lbStrip.tabIndex = -1; lbStrip.focus({ preventScroll: true });   // arrow / Page keys scroll the stack
+        lbStrip.scrollTop = lbStrip.children[index].offsetTop - 64;
+      } else {
+        lbStrip.removeAttribute('tabindex');
+        lbStrip.scrollLeft = index * lbStrip.clientWidth;    // …reading clientWidth lays out the final width
+        lbCount();
+        lb.querySelector('.lb-bar').style.visibility = lbStrip.children.length > 1 ? '' : 'hidden';
+      }
     }
     function closeLightbox() {
-      const i = lbIndex();
+      // stack: the image crossing the middle of the screen; slides: the current slide
+      const mid = lbStrip.scrollTop + lbStrip.clientHeight / 2;
+      const i = lbScroll() ? Math.max(0, [...lbStrip.children].findIndex(c => c.offsetTop + c.offsetHeight > mid)) : lbIndex();
+      const scroll = lbScroll();
       lb.hidden = true;
       document.body.style.overflow = '';
       lbStrip.innerHTML = '';
-      const target = slideItems()[i];                         // land on the same slide behind it
-      if (target) target.scrollIntoView({ inline: 'center', block: 'nearest' });
+      const target = slideItems()[i];                         // land on the same image behind it
+      if (target) target.scrollIntoView(scroll ? { block: 'center' } : { inline: 'center', block: 'nearest' });
     }
     slideStrip.addEventListener('click', e => {
-      if (!slideStrip.classList.contains('is-slides')) return;
+      if (!slideStrip.classList.contains('is-slides') && !splitDetailMq.matches) return;   // layout 1 on mobile is already full width
       const item = e.target.closest('#detail-images > *');
       if (item) openLightbox(slideItems().indexOf(item));
     });
+    lbStrip.addEventListener('click', e => {
+      if (lbScroll() && e.target.closest('.lb-slide')) closeLightbox();
+    });
     lbStrip.addEventListener('scroll', lbCount, { passive: true });
-    lbStrip.addEventListener('wheel', e => {
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      e.preventDefault();
-      lbStrip.scrollLeft += e.deltaY;
-    }, { passive: false });
+    const lbWheel = wheelStepper(lbGo);                            // full-screen slides turn the same way: one notch, one image
+    lbStrip.addEventListener('wheel', e => { if (!lbScroll()) lbWheel(e); }, { passive: false });
     document.getElementById('lb-prev').addEventListener('click', () => lbGo(-1));
     document.getElementById('lb-next').addEventListener('click', () => lbGo(1));
     document.getElementById('lb-close').addEventListener('click', closeLightbox);
     document.addEventListener('keydown', e => {
       if (lb.hidden) return;
       if (e.key === 'Escape') closeLightbox();
+      if (lbScroll()) return;                                 // stack: arrows / Page keys scroll natively
       if (e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); lbGo(1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopImmediatePropagation(); lbGo(-1); }
     }, true);
@@ -2430,7 +2647,7 @@
     // About: about/about.txt → 기본 tab (sections as rows) + 연표 tab (timeline).
     // Sections listed in TIMELINE_ONLY appear only in 연표.
     const TIMELINE_ONLY = ['military'];
-    const TIMELINE_SECTIONS = ['education', 'military', 'experience', 'awards'];
+    const TIMELINE_SECTIONS = ['education', 'military', 'experience', 'launched projects', 'activities', 'awards'];
     const aboutData = { name: 'Jaehyun<br>Jeong', sections: [], social: {} };
     let aboutTab = 'basic';
     const aboutMq = window.matchMedia('(max-width: 700px)');
@@ -2477,7 +2694,10 @@
     function formatAboutVal(v, section) {
       const i = String(v).indexOf(' | ');
       if (i < 0) return section.toLowerCase() === 'profile' ? v : `<span class="about-org">${v}</span>`;
-      return `<span class="about-org">${v.slice(0, i)}</span><span class="about-role">${v.slice(i + 3)}</span>`;
+      // "UX/UI 디자이너 (App Store 출시)" → the grey text shows where it launched ("App Store") instead of the role
+      const role = v.slice(i + 3), m = role.match(/^(.*?)\s*\(([^()]*?)\s*출시\)\s*$/);
+      const roleHtml = `<span class="about-role">${m ? m[2].replace(/&/g, '&amp;') : role}</span>`;
+      return `<span class="about-org">${v.slice(0, i)}</span>${roleHtml}`;
     }
 
     // Profile: email opens a new mail, and Instagram / Behance (from about/social.txt) sit right under it
@@ -2490,13 +2710,22 @@
       return out;
     }
 
+    // Overview: left = photo + contact (stays put while scrolling), right = awards / projects / activities / education
     function renderAboutBasic() {
-      return aboutData.sections
-        .filter(sec => !TIMELINE_ONLY.includes(sec.name.toLowerCase()))
-        .map(sec => `<div class="about-section"><div class="about-section-label">${sec.name}</div>${(sec.name.toLowerCase() === 'profile' ? profileRows(sec.rows) : sec.rows).map(([k, v]) => k !== null
-          ? `<div class="about-row"><span class="about-row-key">${formatAboutKey(k)}</span><span class="about-row-val">${formatAboutVal(v, sec.name)}</span></div>`
-          : `<div class="about-row"><span class="about-row-val" style="grid-column:1/-1;">${v}</span></div>`).join('')}</div>`)
-        .join('');
+      const secs = aboutData.sections.filter(sec => !TIMELINE_ONLY.includes(sec.name.toLowerCase()));
+      const section = sec => `<div class="about-section"><div class="about-section-label">${sec.name}</div>${rows(sec)}</div>`;
+      const rows = sec => (sec.name.toLowerCase() === 'profile' ? profileRows(sec.rows) : sec.rows).map(([k, v]) => k !== null
+        ? `<div class="about-row"><span class="about-row-key">${formatAboutKey(k)}</span><span class="about-row-val">${formatAboutVal(v, sec.name)}</span></div>`
+        : `<div class="about-row"><span class="about-row-val" style="grid-column:1/-1;">${v}</span></div>`).join('');
+      const profile = secs.find(sec => sec.name.toLowerCase() === 'profile');
+      return `<div class="about-basic">
+        <aside class="about-side">
+          ${profile ? `<div class="about-section-label">${profile.name}</div>` : ''}
+          <img class="about-photo" src="assets/profile.jpg" alt="${profile ? (profile.rows.find(r => r[0] && r[0].toLowerCase() === 'name') || [0, ''])[1] : ''}">
+          ${profile ? `<div class="about-section">${rows(profile)}</div>` : ''}
+        </aside>
+        <div class="about-main">${secs.filter(sec => sec !== profile).map(section).join('')}</div>
+      </div>`;
     }
 
     function renderAboutTimeline() {
@@ -2506,9 +2735,9 @@
           const r = k && Timeline.parseRange(k);
           if (!r) return null;
           const kind = sec.name.toLowerCase();
-          const meta = kind === 'awards' ? sec.name : `${sec.name} · ${r.open ? '진행 중' : (r.end - r.start) + '개월'}`;
+          const meta = kind === 'awards' ? sec.name : `${kind === 'launched projects' ? 'Projects' : sec.name} · ${r.open ? '진행 중' : (r.end - r.start) + '개월'}`;
           return {
-            ...r, cls: `t-${kind}`, tip: `${escTl(v.replace(' | ', ' '))}&#10;${escTl(k)}`,
+            ...r, cls: `t-${kind}`,
             html: `<span class="t">${escTl(v.replace(' | ', ' '))}</span><span class="m">${escTl(meta)}</span>`,
           };
         }))
@@ -2516,11 +2745,113 @@
       return aboutMq.matches ? Timeline.renderH(items) : Timeline.renderV(items);
     }
 
+    // MOTION 4b — the timeline draws itself as you scroll: each piece plays its animation when it comes into view
+    // (down the page on PC, sideways inside the scroller on mobile). Measured by hand rather than with
+    // IntersectionObserver, which treats a still-clipped (paused first frame) block as invisible forever.
+    let revealOff = null;
+    function revealTimeline(root) {
+      if (revealOff) { revealOff(); revealOff = null; }
+      root.classList.remove('reveal-on');
+      if (aboutTab !== 'timeline') return;
+      let pending = [...root.querySelectorAll('.tl-block, .tl-label, .tl-line, .tlh-label, .tlh-line')];
+      if (!pending.length) return;
+      root.classList.add('reveal-on');
+      const scroller = root.querySelector('.tlh-scroll');
+      const check = () => {
+        const vw = window.innerWidth, vh = window.innerHeight;
+        let L = 0, R = vw * 0.94, T = 0, B = vh * 0.9;            // a little inside the edge, so it plays in view
+        if (scroller) { const r = scroller.getBoundingClientRect(); L = Math.max(L, r.left); R = Math.min(R, r.right - r.width * 0.06); }
+        pending = pending.filter(t => {
+          const r = t.getBoundingClientRect();
+          if (r.bottom <= T || r.top >= B || r.right <= L || r.left >= R) return true;
+          t.style.animationDelay = '0s';                          // no stagger: whatever enters plays at once
+          t.classList.add('in');
+          return false;
+        });
+        if (!pending.length && revealOff) { revealOff(); revealOff = null; }
+      };
+      const targets = [window, ...(scroller ? [scroller] : [])];
+      targets.forEach(t => t.addEventListener('scroll', check, { passive: true }));
+      window.addEventListener('resize', check);
+      revealOff = () => { targets.forEach(t => t.removeEventListener('scroll', check)); window.removeEventListener('resize', check); };
+      requestAnimationFrame(check);
+    }
+
+    // click a timeline block → its column eases wider (at least +60px, and until cut-off text fits), and the other
+    // columns narrow by the same amount so the track keeps its width; clicking any block of that column again (or elsewhere) eases everything back.
+    const laneOf = b => b.dataset.cols ? { lane: +b.dataset.lane, cols: +b.dataset.cols } : null;   // set by timeline.js
+    let growing = null, saved = [];
+    function tlShrink() {
+      saved.forEach(([el, l, w, h]) => { el.style.left = l; el.style.width = w; el.style.height = h; });
+      if (growing) growing.classList.remove('grow');
+      growing = null; saved = [];
+    }
+    function tlGrow(b) {
+      const info = laneOf(b);
+      if (!info || info.cols < 2) return;
+      const track = b.parentElement, W = track.clientWidth / info.cols;
+      const probe = b.cloneNode(true);                           // measure the block with its full text
+      probe.classList.add('measure'); track.appendChild(probe);
+      const needW = probe.offsetWidth, needH = probe.offsetHeight;
+      probe.remove();
+      const MIN = 96;                                            // no other column goes narrower than this
+      const target = Math.max(needW, Math.min(340, W - 6 + 60));  // always at least a bit wider, even if nothing is cut off
+      const delta = Math.min(target - (W - 6), (W - MIN) * (info.cols - 1));
+      if (delta <= 1) return;
+      const widths = Array.from({ length: info.cols }, (_, k) => k === info.lane ? W + delta : W - delta / (info.cols - 1));
+      const lefts = widths.map((_, k) => widths.slice(0, k).reduce((a, c) => a + c, 0));
+      saved = [];
+      track.querySelectorAll('.tl-block').forEach(el => {
+        const li = laneOf(el); if (!li) return;
+        saved.push([el, el.style.left, el.style.width, el.style.height]);
+        el.style.left = lefts[li.lane] + 'px';
+        el.style.width = (widths[li.lane] - 6) + 'px';
+      });
+      b.style.height = Math.max(b.offsetHeight, needH) + 'px';
+      b.classList.add('grow');
+      growing = b;
+    }
+    const aboutDyn = document.getElementById('about-dynamic');
+    aboutDyn.addEventListener('click', e => {                    // click a block to open it, click it again (or elsewhere) to close
+      const b = e.target.closest('.tl-block:not(.tlh-block)');
+      // a whole column widens together, so a click on any block in the column that is already open closes it
+      const same = b && growing && laneOf(b).lane === laneOf(growing).lane;
+      tlShrink();
+      if (b && !same) tlGrow(b);
+    });
+    document.addEventListener('click', e => { if (growing && !aboutDyn.contains(e.target)) tlShrink(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') tlShrink(); });
+
+    // narrow-screen timeline runs sideways: a plain mouse wheel (vertical) moves it along, eased; at either end the wheel
+    // goes back to scrolling the page
+    function wheelTimeline(sc) {
+      if (!sc) return;
+      let target = 0, raf = 0;
+      const tick = () => {
+        const d = target - sc.scrollLeft;
+        if (Math.abs(d) < 0.5) { sc.scrollLeft = target; raf = 0; return; }
+        sc.scrollLeft += d * 0.2;
+        raf = requestAnimationFrame(tick);
+      };
+      sc.addEventListener('wheel', e => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;          // sideways swipes already scroll natively
+        const max = sc.scrollWidth - sc.clientWidth;
+        const base = raf ? target : sc.scrollLeft;
+        if (max <= 0 || (e.deltaY < 0 && base <= 0) || (e.deltaY > 0 && base >= max - 1)) return;
+        e.preventDefault();
+        target = Math.max(0, Math.min(max, base + e.deltaY));
+        if (!raf) raf = requestAnimationFrame(tick);
+      }, { passive: false });
+    }
+
     function renderAbout() {
+      tlShrink();
       const el = document.getElementById('about-dynamic');
       el.closest('.about-page').classList.toggle('is-timeline', aboutTab === 'timeline');
       el.innerHTML = aboutTab === 'timeline' ? renderAboutTimeline() : renderAboutBasic();
       Timeline.enableDrag(el.querySelector('.tlh-scroll'));
+      wheelTimeline(el.querySelector('.tlh-scroll'));
+      revealTimeline(el);
 
       document.querySelectorAll('#about-filter [data-tab], #about-filter-mobile [data-tab]')
         .forEach(b => b.classList.toggle('active', b.dataset.tab === aboutTab));

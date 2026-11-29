@@ -1,8 +1,9 @@
 Title: Kogme
 Category: UX/UI
-Date: 2026.09 - 2026.11
+Date: 2026.09 - 2026.10
 Contribution: Design 100%
 Type: Team Project
+Launched: App Store(https://apps.apple.com/kr/app/콕미-kogme/id6815424685?), Google Play(https://play.google.com/store/apps/details?id=com.motipeople.kogme&hl=ko)
 Color: #161616
 유형: 2
 ===
@@ -21,5 +22,3 @@ Color: #161616
 간편한 친구 초대 카카오톡이나 QR 코드로 쉽게 친구를 초대하고 우리만의 루틴 크루를 만들어보세요.
 
 완벽하지 않아도 괜찮아요. 콕미에서 친구들과 함께라면 끊겨도 다시 이어갈 수 있으니까요!
-
-https://apps.apple.com/kr/app/콕미-kogme/id6815424685?platform=ipad

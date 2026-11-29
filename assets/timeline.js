@@ -58,7 +58,7 @@
       + (showNow ? `<span class="tl-label now" style="top:${at(nowEnd)}px">현재</span>` : '');
     const lines = marks.map((m, i) => `<i class="tl-line" style="top:${at(m)}px;--i:${i}"></i>`).join('')
       + (showNow ? `<i class="tl-line now" style="top:${at(nowEnd)}px"></i>` : '');
-    const blocks = items.map((it, i) => `<div class="tl-block ${it.cls || ''}"${tip(it)}
+    const blocks = items.map((it, i) => `<div class="tl-block ${it.cls || ''}"${tip(it)} data-lane="${it.lane}" data-cols="${cols}"
       style="--i:${i};top:${at(it.start)}px;height:${at(it.end) - at(it.start) - 4}px;left:calc(${it.lane} * 100% / ${cols});width:calc(100% / ${cols} - 6px)">${it.html}</div>`).join('');
 
     return `<div class="tl-scroll"><div class="tl" style="height:${total + 24}px;--n:${items.length}">

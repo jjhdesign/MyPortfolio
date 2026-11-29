@@ -4,7 +4,8 @@ Date: 2024.03 - 2024.06
 Contribution: Design 100%
 Type: Basic Typography Class
 Color: #1a1a1a
+유형: 2
 ===
-Project 1- 기초 판짜기</br>
-Project 2- 점선면 포스터</br>
+Project 1- 기초 판짜기
+Project 2- 점선면 포스터
 Project 3- 브라움 사용 설명서
