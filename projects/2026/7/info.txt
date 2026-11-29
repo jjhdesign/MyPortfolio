@@ -6,5 +6,7 @@ Type: Team Project
 Color: #161616
 ===
 멋쟁이사자처럼 서울과학기술대학교 14기에서 장기 프로젝트로 제작한 서비스입니다.  
+
 펴부기는 노트북을 오래 쓰는 대학생을 위한 데스크톱 자세 교정 앱입니다. 웹캠과 온디바이스 AI로 자세를 실시간으로 분석하며, 영상은 기기 안에서만 처리됩니다. 반복되는 알림은 금방 소음으로 여겨져 꺼지기 쉽기 때문에, 펴부기는 알림 대신 화면 하단의 거북이 캐릭터로 자세를 알려줍니다. 거북목이 감지되면 펴부기의 목이 늘어나고, 그 상태가 길어질수록 화면을 더 많이 가립니다. 자세를 바로잡으면 목은 원래 길이로 돌아오며, 자세 기록은 리포트로 확인할 수 있습니다. 출시 이후에는 친구와 함께 쓰는 파티 기능을 컨셉으로 확장했습니다. 친구의 펴부기를 내 화면에 초대해 서로의 자세를 확인하고, 말풍선으로 메시지를 주고받으며, 자세 점수로 대결할 수 있습니다. 
+
 Pyeobugi is a desktop posture app for college students who spend long hours on laptops. It analyzes posture in real time with the webcam and on-device AI, and all video stays on your device. Notifications quickly become noise, so Pyeobugi uses a turtle character at the bottom of the screen instead. When forward head posture is detected, its neck stretches and covers more of the screen the longer it lasts. Sit up straight and the neck returns to normal. Posture records are available in the report. After launch, I extended it with a party concept for sharing posture, messages, and scores with friends. 
