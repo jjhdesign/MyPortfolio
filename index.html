@@ -2115,7 +2115,7 @@
       const descText = parts[1] ? parts[1].trim() : '';
 
       const metaLines = metaText.split('\n');
-      let title = '', category = '', contribution = '', client = '', color = '#111', award = '', launched = '', layout = '1';
+      let title = '', category = '', contribution = '', client = '', color = '#111', award = '', launched = '', demo = '', layout = '1';
       let dateDisplay = ''; // 상세 날짜 표시용
       let year = String(dirYear); // 필터링용 연도는 폴더 이름으로 고정
 
@@ -2130,13 +2130,14 @@
           if (key === 'client' || key === 'type') client = val;
           if (key === 'color') color = val;
           if (key === 'award') award = val;
+          if (key === 'link' || key === 'demo') demo = val;   // external link (live site, prototype…) → hyperlink row that opens in a new tab
           if (key === 'launched') launched = val;   // store(s) where the app is live, e.g. "App Store, Google Play"
           if (key === '유형' && val.trim() === '2') layout = '2';   // 1: vertical scroll (default) · 2: horizontal slides
           if ((key === 'year' || key === 'date') && val) dateDisplay = val;
         }
       });
 
-      return { uid: dirYear + '_' + id, id, dirYear, title: title || `Project ${id}`, category: category || 'Uncategorized', year: year, dateDisplay: dateDisplay || year, color, desc: descText, contribution, client, award, launched, layout };
+      return { uid: dirYear + '_' + id, id, dirYear, title: title || `Project ${id}`, category: category || 'Uncategorized', year: year, dateDisplay: dateDisplay || year, color, desc: descText, contribution, client, award, launched, demo, layout };
     }
 
     // MOTION 3 — filtering: cards that stay slide to their new place, removed ones fade out,
@@ -2177,12 +2178,12 @@
         // 썸네일 처리: .jpg -> .png -> .gif 시도, 전부 없으면 화면에서 숨김
         item.innerHTML = `
       <div class="thumb-placeholder">
-        <img src="projects/${w.dirYear}/${w.id}/thumbnail.jpg?v=${verOf(w.dirYear, w.id)}" alt="${w.title}" style="width:100%; height:100%; object-fit:cover; display:block;" 
+        <img src="projects/${w.dirYear}/${w.id}/thumbnail.jpg?v=${verOf(w.dirYear, w.id)}" alt="${escHtml(w.title)}" style="width:100%; height:100%; object-fit:cover; display:block;" 
              onerror="window.fallbackMedia(this, '${w.dirYear}', '${w.id}', 'thumb')">
       </div>
       <div class="work-item-overlay">
-        <div class="overlay-top"><span>${w.category}</span>${(w.award || w.launched) ? `<span class="overlay-award">${[w.award && 'Awarded', w.launched && 'Launched'].filter(Boolean).join(' · ')}</span>` : ''}<span>${w.year}</span></div>
-        <div class="overlay-title">${w.title}</div>
+        <div class="overlay-top"><span>${escHtml(w.category)}</span>${(w.award || w.launched) ? `<span class="overlay-award">${[w.award && 'Awarded', w.launched && 'Launched'].filter(Boolean).join(' · ')}</span>` : ''}<span>${w.year}</span></div>
+        <div class="overlay-title">${escHtml(w.title)}</div>
       </div>`;
         item.addEventListener('click', () => openDetail(w.uid, item));
         grid.appendChild(item);
@@ -2332,10 +2333,13 @@
       }
     }
 
-    // "Launched:" line -> links. Write "App Store(https://...), Google Play(https://...)": every store that has a link in
-    // brackets becomes a link, one without stays plain text. Commas inside the brackets are not separators.
-    function launchedToHtml(val) {
+    // "Link:" and "Launched:" lines -> hyperlinks (new tab). Two ways to write each item, comma-separated:
+    //   https://example.com            -> shown as "example.com", linked
+    //   App Store(https://apps...)     -> text stays as written, the URL in brackets is the link
+    // An item with no URL stays plain text. Commas inside the brackets are not separators.
+    function linkToHtml(val) {
       const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const a = (url, label) => `<a class="about-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
       const items = []; let depth = 0, cur = '';
       for (const ch of String(val || '')) {
         if (ch === '(' || ch === '（') depth++;
@@ -2345,14 +2349,23 @@
       items.push(cur);
       return items.map(it => it.trim()).filter(Boolean).map(it => {
         const m = it.match(/^(.*?)\s*[(（]\s*(https?:\/\/[^\s)）]+)\s*[)）]$/i);
-        return m && m[1] ? `<a class="about-link" href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}</a>` : esc(it);
+        if (m && m[1]) return a(m[2], m[1]);
+        if (/^https?:\/\/\S+$/i.test(it)) return a(it, it.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''));
+        return esc(it);
       }).join(', ');
     }
+
+    // plain text -> safe for innerHTML, so a title or field like <Distortion> shows instead of vanishing as a tag
+    const escHtml = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
     // Description text -> HTML: a blank line starts a new paragraph, a plain Enter is a line break (no <br> needed).
     // Hand-written <br> / </br> tags still work; a newline right after one is ignored so the break is not doubled.
     function descToHtml(desc) {
+      // Any other <...> (e.g. <Distortion>) is shown as text instead of being swallowed as an HTML tag.
       return String(desc || '').replace(/\r\n?/g, '\n')
+        .replace(/<(\/?)br\s*\/?>/gi, '\u0001$1\u0002')                       // keep <br> / </br> / <br/>
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\u0001(\/?)\u0002/g, '<$1br>')
         .split(/\n[ \t]*\n/)
         .map(p => p.trim())
         .filter(Boolean)
@@ -2369,12 +2382,13 @@
 
       document.getElementById('drawer-desc').innerHTML = `<div class="drawer-desc">${descToHtml(w.desc)}</div>`;
       document.getElementById('drawer-meta').innerHTML = `
-    <div class="meta-row"><span class="meta-key">Date</span><span class="meta-val">${w.dateDisplay || '-'}</span></div>
-    <div class="meta-row"><span class="meta-key">Category</span><span class="meta-val">${w.category || '-'}</span></div>
-    <div class="meta-row"><span class="meta-key">Contribution</span><span class="meta-val">${w.contribution || '-'}</span></div>
-    <div class="meta-row"><span class="meta-key">Type</span><span class="meta-val">${w.client || '-'}</span></div>
-    ${w.award ? `<div class="meta-row"><span class="meta-key">Award</span><span class="meta-val">${w.award}</span></div>` : ''}
-    ${w.launched ? `<div class="meta-row"><span class="meta-key">Launched</span><span class="meta-val">${launchedToHtml(w.launched)}</span></div>` : ''}`;
+    <div class="meta-row"><span class="meta-key">Date</span><span class="meta-val">${escHtml(w.dateDisplay) || '-'}</span></div>
+    <div class="meta-row"><span class="meta-key">Category</span><span class="meta-val">${escHtml(w.category) || '-'}</span></div>
+    <div class="meta-row"><span class="meta-key">Contribution</span><span class="meta-val">${escHtml(w.contribution) || '-'}</span></div>
+    <div class="meta-row"><span class="meta-key">Type</span><span class="meta-val">${escHtml(w.client) || '-'}</span></div>
+    ${w.award ? `<div class="meta-row"><span class="meta-key">Award</span><span class="meta-val">${escHtml(w.award)}</span></div>` : ''}
+    ${w.demo ? `<div class="meta-row"><span class="meta-key">Link</span><span class="meta-val">${linkToHtml(w.demo)}</span></div>` : ''}
+    ${w.launched ? `<div class="meta-row"><span class="meta-key">Launched</span><span class="meta-val">${linkToHtml(w.launched)}</span></div>` : ''}`;
 
       const imgContainer = document.getElementById('detail-images');
       imgContainer.innerHTML = '';

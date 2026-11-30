@@ -4,5 +4,5 @@ Date: 2025.09 - 2025.12
 Contribution: Design 100%
 Type: Web Interaction Class
 Color: #161616
+Link: https://jjhdesign.github.io/web_interaction_week7/
 ===
-https://jjhdesign.github.io/web_interaction_week7/

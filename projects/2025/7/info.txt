@@ -4,5 +4,5 @@ Date: 2025.07 - 2025.11
 Contribution: Design 100%
 Type: Team Project / Graduation Project (SEOULTECH CSE)
 Color: #161616
+Link: https://www.rankademy.kr/
 ===
-https://www.rankademy.kr/

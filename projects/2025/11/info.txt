@@ -5,5 +5,5 @@ Contribution: Design 100%
 Type: Editorial Design Class
 Color: #161616
 유형: 2
+Link: https://jjhdesign.github.io/EditorialDesign_FinalWeb/
 ===
-https://jjhdesign.github.io/EditorialDesign_FinalWeb/

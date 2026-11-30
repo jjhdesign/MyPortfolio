@@ -4,8 +4,8 @@ Date: 2025.03 - 2025.06
 Contribution: Design 100%
 Type: Web Publishing Class
 Color: #161616
+Link: https://jjhdesign.github.io/final-project/
 ===
-https://jjhdesign.github.io/final-project/
 인류의 우주 탐사 역사를 거리 중심 서사로 풀어간 인터랙티브 
 웹사이트입니다. 탐사선과 목적지 행성을 교차 배치한 가로 스크롤
 방식을 채택하여, 지구에서 점점 멀어지는 인류의 발자취를 
