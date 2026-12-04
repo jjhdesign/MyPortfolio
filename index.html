@@ -2497,7 +2497,18 @@
     }
     function goSlide(step) {
       const items = slideItems();
-      const target = items[Math.max(0, Math.min(items.length - 1, currentSlide() + step))];
+      let i = Math.max(0, Math.min(items.length - 1, currentSlide() + step));
+      // narrow slides at either end can't reach the centre (the strip stops first), so scrolling to them
+      // would not move at all and the arrow would feel dead: skip on to the next slide in that direction
+      const dir = Math.sign(step), max = slideStrip.scrollWidth - slideStrip.clientWidth;
+      const mid = slideStrip.getBoundingClientRect().left + slideStrip.clientWidth / 2;
+      while (dir && i > 0 && i < items.length - 1) {
+        const r = items[i].getBoundingClientRect();
+        const to = Math.max(0, Math.min(max, slideStrip.scrollLeft + r.left + r.width / 2 - mid));
+        if (Math.abs(to - slideStrip.scrollLeft) > 2) break;
+        i += dir;
+      }
+      const target = items[i];
       if (target) target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
     document.getElementById('slide-prev').addEventListener('click', () => goSlide(-1));
