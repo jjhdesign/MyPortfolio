@@ -78,7 +78,14 @@
       color: var(--fg);
       font-family: var(--font);
       -webkit-font-smoothing: antialiased;
+      /* sticky footer: main fills the leftover height so the footer always sits at the bottom */
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
     }
+
+    body > main { flex: 1 0 auto; }
 
     nav {
       position: fixed;
@@ -870,11 +877,13 @@
     .about-org {
       color: var(--fg);
       font-weight: 400;
+      margin-right: 6px;   /* gap to the role: sits at the line end, so a wrapped role starts flush left */
     }
 
     .about-role {
       color: var(--muted);
-      margin-left: 10px;
+      word-break: keep-all;   /* role wraps between words only */
+      overflow-wrap: break-word;
     }
 
     @media (max-width: 550px) {
@@ -882,8 +891,13 @@
         --px: 16px;
       }
 
+      /* date range stacks on two lines, so the date column shrinks and the text column gets the room */
       .about-row {
-        grid-template-columns: 140px 1fr;
+        grid-template-columns: 84px 1fr;
+      }
+
+      .about-row-key .k-b {
+        display: block;
       }
 
       .about-name {
@@ -981,7 +995,7 @@
 
     .about-footer {
       width: 100%;
-      padding: 20px var(--px);
+      padding: 8px var(--px);
       background: var(--bg);
       display: flex;
       flex-direction: row;
@@ -990,6 +1004,9 @@
       gap: 16px;
       box-sizing: border-box;
     }
+
+    /* no footer on project detail pages */
+    body:has(#page-detail.active) .about-footer { display: none; }
 
     @media (max-width: 550px) {
       .about-footer {
@@ -1000,7 +1017,9 @@
     }
 
     .footer-copy {
-      font-size: var(--fs-ui);
+      /* shrink only once the text fills the width (text is ~20.0em wide, measured), so it never wraps */
+      font-size: min(var(--fs-ui), calc((100vw - 2 * var(--px)) / 20.1));
+      white-space: nowrap;
       font-weight: 300;
       color: var(--muted);
       letter-spacing: 0.02em;
@@ -1029,6 +1048,11 @@
     .footer-link img {
       width: 24px;
       height: 24px;
+    }
+
+    /* mobile layout: copyright only */
+    @media (max-width: 930px) {
+      .footer-links { display: none; }
     }
 
     /* ?ㅽ겕濡????ㅻ뜑 ?띿뒪??媛?낆꽦???꾪븳 釉붾옓 洹몃씪?붿뼵??諛곌꼍 */
@@ -1841,10 +1865,6 @@
         </div>
         </div>
       </div>
-      <div class="about-footer" id="about-footer">
-        <div class="footer-copy" id="footer-copy"></div>
-        <div class="footer-links" id="footer-links"></div>
-      </div>
     </div>
     <div class="page" id="page-detail">
       <div class="detail-topbar">
@@ -1860,6 +1880,11 @@
       </div>
     </div>
   </main>
+
+  <footer class="about-footer" id="about-footer">
+    <div class="footer-copy" id="footer-copy"></div>
+    <div class="footer-links" id="footer-links"></div>
+  </footer>
 
   <div class="scroll-top-btn" id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr;</div>
 
@@ -2032,7 +2057,7 @@
       }
 
       // 1. 移댄뀒怨좊━ 愿由?(categories.txt ?듭떊)
-      let customCategories = ['Branding', 'UI/UX', 'Marketing', 'Editorial', 'Web'];
+      let customCategories = ['UI/UX', 'Branding', 'Marketing', 'Editorial', 'Web'];
       try {
         const catText = await smartFetchText('categories.txt');
         const parsedCats = catText.split('\n').map(c => c.trim()).filter(c => c);
@@ -2719,7 +2744,9 @@
       const m = String(k).match(/^(\d{4}\.\d{1,2})\s*(?:[~\-–—]\s*(\d{4}\.\d{1,2})?)?$/);
       if (!m) return k;
       const open = /[~\-–—]\s*$/.test(k);
-      return m[2] ? `${m[1]} – ${m[2]}` : open ? `${m[1]} – Present` : m[1];
+      // two spans so mobile can stack them: "2026.01 –" over "2026.12"
+      const range = end => `<span class="k-a">${m[1]} –</span> <span class="k-b">${end}</span>`;
+      return m[2] ? range(m[2]) : open ? range('Present') : m[1];
     }
 
     // "Organization | Role" → organization in white, role in grey (about.txt uses " | " to split them)
@@ -2730,7 +2757,7 @@
       // "UX/UI 디자이너 (App Store 출시)" → the grey text shows where it launched ("App Store") instead of the role
       const role = v.slice(i + 3), m = role.match(/^(.*?)\s*\(([^()]*?)\s*출시\)\s*$/);
       const roleHtml = `<span class="about-role">${m ? m[2].replace(/&/g, '&amp;') : role}</span>`;
-      return `<span class="about-org">${v.slice(0, i)}</span>${roleHtml}`;
+      return `<span class="about-org">${v.slice(0, i)}</span> ${roleHtml}`;
     }
 
     // Profile: email opens a new mail, and Instagram / Behance (from about/social.txt) sit right under it
