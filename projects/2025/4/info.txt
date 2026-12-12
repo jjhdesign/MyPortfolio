@@ -1,5 +1,6 @@
 Title: Space Odyssey
 Category: WEB
+AI: Y
 Date: 2025.03 - 2025.06
 Contribution: Design 100%
 Type: Web Publishing Class

@@ -746,6 +746,17 @@
       margin-top: 18px;
     }
 
+    .drawer-ai {
+      margin-bottom: 28px;
+      color: var(--muted);
+    }
+
+    .drawer-ai-key {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text-3);
+    }
+
     .meta-row {
       display: grid;
       grid-template-columns: 110px 1fr;
@@ -764,6 +775,13 @@
       font-size: var(--fs-ui);
       font-weight: 300;
       color: var(--text-3);
+      min-width: 0;                  /* let the grid cell shrink so long links wrap instead of being clipped */
+      overflow-wrap: anywhere;
+    }
+
+    .meta-val a {
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .about-page {
@@ -1756,6 +1774,7 @@
         <span class="filter-btn" onclick="setFilter('cat','Marketing',this)">Marketing</span>
         <span class="filter-btn" onclick="setFilter('cat','Editorial',this)">Editorial</span>
         <span class="filter-btn" onclick="setFilter('cat','Web',this)">Web</span>
+        <span class="filter-btn" onclick="setFilter('cat','AI',this)">AI</span>
       </div>
     </div>
     <div class="filter-row">
@@ -1793,6 +1812,7 @@
       <div class="dropdown-item" onclick="selectMobile('cat','Marketing','Marketing',this)">Marketing</div>
       <div class="dropdown-item" onclick="selectMobile('cat','Editorial','Editorial',this)">Editorial</div>
       <div class="dropdown-item" onclick="selectMobile('cat','Web','Web',this)">Web</div>
+      <div class="dropdown-item" onclick="selectMobile('cat','AI','AI',this)">AI</div>
     </div>
     <div class="dropdown-panel year-panel" id="year-list">
       <div class="dropdown-item active" onclick="selectMobile('year','all','Year',this)">All</div>
@@ -2140,7 +2160,7 @@
       const descText = parts[1] ? parts[1].trim() : '';
 
       const metaLines = metaText.split('\n');
-      let title = '', category = '', contribution = '', client = '', color = '#111', award = '', launched = '', demo = '', layout = '1', thumbTitle = '';
+      let title = '', category = '', contribution = '', client = '', color = '#111', award = '', launched = '', demo = '', layout = '1', thumbTitle = '', ai = '';
       let dateDisplay = ''; // 상세 날짜 표시용
       let year = String(dirYear); // 필터링용 연도는 폴더 이름으로 고정
 
@@ -2156,6 +2176,7 @@
           if (key === 'client' || key === 'type') client = val;
           if (key === 'color') color = val;
           if (key === 'award') award = val;
+          if (key === 'ai' && val && !/^(n|no|false|x|-)$/i.test(val)) ai = val;   // sub-tag "· AI" after the category; "AI: Y" = tag only, any other text = how AI was used (shown in detail)
           if (key === 'link' || key === 'demo') demo = val;   // external link (live site, prototype…) → hyperlink row that opens in a new tab
           if (key === 'launched') launched = val;   // store(s) where the app is live, e.g. "App Store, Google Play"
           if (key === '유형' && val.trim() === '2') layout = '2';   // 1: vertical scroll (default) · 2: horizontal slides
@@ -2163,8 +2184,12 @@
         }
       });
 
-      return { uid: dirYear + '_' + id, id, dirYear, title: title || `Project ${id}`, thumbTitle: thumbTitle || title || `Project ${id}`, category: category || 'Uncategorized', year: year, dateDisplay: dateDisplay || year, color, desc: descText, contribution, client, award, launched, demo, layout };
+      return { uid: dirYear + '_' + id, id, dirYear, title: title || `Project ${id}`, thumbTitle: thumbTitle || title || `Project ${id}`, category: category || 'Uncategorized', year: year, dateDisplay: dateDisplay || year, color, desc: descText, contribution, client, award, launched, demo, layout, ai };
     }
+
+    // "Y" / "yes" / "true" = just the tag; anything else describes how AI was used
+    const catList = w => String(w.category).split(',').map(s => s.trim()).filter(Boolean);   // "Category: WEB, EDITORIAL" = several categories
+    const aiNote = w => (w.ai && !/^(y|yes|true|o)$/i.test(w.ai)) ? w.ai : '';
 
     // MOTION 3 — filtering: cards that stay slide to their new place, removed ones fade out,
     // new ones fade in (View Transitions API, one name per card only while the change runs).
@@ -2194,7 +2219,7 @@
       if (window.location.protocol === 'file:') return;
 
       grid.innerHTML = '';
-      const filtered = works.filter(w => (activeCat === 'all' || w.category.toUpperCase() === activeCat.toUpperCase()) && (activeYear === 'all' || w.year === activeYear));
+      const filtered = works.filter(w => (activeCat === 'all' || (activeCat === 'AI' ? !!w.ai : catList(w).some(c => c.toUpperCase() === activeCat.toUpperCase()))) && (activeYear === 'all' || w.year === activeYear));
       if (!filtered.length) { grid.innerHTML = '<div class="no-results">No projects found.</div>'; return; }
 
       filtered.forEach(w => {
@@ -2208,7 +2233,7 @@
              onerror="window.fallbackMedia(this, '${w.dirYear}', '${w.id}', 'thumb')">
       </div>
       <div class="work-item-overlay">
-        <div class="overlay-top"><span>${escHtml(w.category)}</span>${(w.award || w.launched) ? `<span class="overlay-award">${[w.award && 'Awarded', w.launched && 'Launched'].filter(Boolean).join(' · ')}</span>` : ''}<span>${w.year}</span></div>
+        <div class="overlay-top"><span>${catList(w).map(c => escHtml(c)).join('<span style="margin-left:0.9em"></span>')}${w.ai ? '<span style="margin-left:0.9em">AI</span>' : ''}</span>${(w.award || w.launched) ? `<span class="overlay-award">${[w.award && 'Awarded', w.launched && 'Launched'].filter(Boolean).join(' · ')}</span>` : ''}<span>${w.year}</span></div>
         <div class="overlay-title">${escHtml(w.thumbTitle)}</div>
       </div>`;
         item.addEventListener('click', () => openDetail(w.uid, item));
@@ -2406,10 +2431,10 @@
       document.getElementById('drawer-project-title').textContent = w.title || '';
       document.getElementById('drawer-toggle-label').textContent = 'View details';
 
-      document.getElementById('drawer-desc').innerHTML = `<div class="drawer-desc">${descToHtml(w.desc)}</div>`;
+      document.getElementById('drawer-desc').innerHTML = `${aiNote(w) ? `<div class="drawer-desc drawer-ai"><span class="drawer-ai-key">AI</span>${escHtml(aiNote(w))}</div>` : ''}<div class="drawer-desc">${descToHtml(w.desc)}</div>`;
       document.getElementById('drawer-meta').innerHTML = `
     <div class="meta-row"><span class="meta-key">Date</span><span class="meta-val">${escHtml(w.dateDisplay) || '-'}</span></div>
-    <div class="meta-row"><span class="meta-key">Category</span><span class="meta-val">${escHtml(w.category) || '-'}</span></div>
+    <div class="meta-row"><span class="meta-key">Category</span><span class="meta-val">${[...catList(w).map(c => escHtml(c)), ...(w.ai ? ['AI'] : [])].join('<span style="margin-left:0.9em"></span>') || '-'}</span></div>
     <div class="meta-row"><span class="meta-key">Contribution</span><span class="meta-val">${escHtml(w.contribution) || '-'}</span></div>
     <div class="meta-row"><span class="meta-key">Type</span><span class="meta-val">${escHtml(w.client) || '-'}</span></div>
     ${w.award ? `<div class="meta-row"><span class="meta-key">Award</span><span class="meta-val">${escHtml(w.award)}</span></div>` : ''}

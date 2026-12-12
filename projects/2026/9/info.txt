@@ -1,5 +1,6 @@
 Title: Paradox of Love
 Category: WEB
+AI: Y
 Date: 2026.12
 Contribution: Design 100%
 Type: Personal Project
