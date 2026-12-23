@@ -1,0 +1,11 @@
+name = "portfolio-visits"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Optional per-visitor rate limit. Create with:  npx wrangler kv namespace create RATE
+# then paste the returned id below and uncomment.
+# [[kv_namespaces]]
+# binding = "RATE"
+# id = "PASTE_ID_HERE"
+
+# Secret (never committed):  npx wrangler secret put DISCORD_WEBHOOK
