@@ -9,7 +9,7 @@
   'use strict';
 
   // ---- config -------------------------------------------------------------
-  var ENDPOINT = 'https://REPLACE_ME.workers.dev/v'; // set after deploying the Worker
+  var ENDPOINT = 'https://portfolio-visits.jasonjeong2002.workers.dev/v';
   var MAX_STEPS = 40;
 
   // ---- guards -------------------------------------------------------------

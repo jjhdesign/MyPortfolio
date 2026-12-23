@@ -116,9 +116,10 @@ export default {
     const steps = d.steps.slice(0, 40);
     const route = steps
       .map((s, i) => {
-        const label = clean(s.t || s.p, 38) || clean(s.p, 38);
-        const path = clean(s.p, 28);
-        return `${String(i + 1).padStart(2)}. ${path.padEnd(18)} ${fmtDur(s.s).padStart(5)}  ${label !== path ? label : ''}`.trimEnd();
+        // project screens show the project title; /work and /about/* keep their path
+        const isProject = /^\/project\//.test(String(s.p));
+        const label = (isProject ? clean(s.t, 40) || clean(s.p, 40) : clean(s.p, 40));
+        return `${String(i + 1).padStart(2)}. ${label.padEnd(26)} ${fmtDur(s.s).padStart(5)}`.trimEnd();
       })
       .join('\n');
     const events = (Array.isArray(d.ev) ? d.ev : []).slice(0, 15).map(e => clean(e, 60));
