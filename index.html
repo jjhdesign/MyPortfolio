@@ -34,8 +34,8 @@
 
   <meta name="theme-color" content="#0a0a0a">
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <script src="assets/timeline.js?v=3"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css">
+  <script src="assets/timeline.js?v=4"></script>
   <script src="assets/visit-log.js?v=1"></script>
   <style>
     * {
@@ -64,7 +64,7 @@
       --text-3: #aaa;
       --text-4: #ddd;
       --ph-text: #222;
-      --font: 'Pretendard', 'Helvetica Neue', Arial, sans-serif;
+      --font: 'Pretendard Variable', 'Pretendard', 'Helvetica Neue', Arial, sans-serif;
       --fs-ui: 15px;
       --fs-lg: 56px;
       --px: 36px;
@@ -101,10 +101,6 @@
       height: var(--nav-h);
       background: var(--bg);
       transition: background 0.4s ease;
-    }
-
-    nav.scrolled {
-      background: transparent;
     }
 
     .nav-logo {
@@ -152,10 +148,6 @@
       padding: 10px 0 14px;
     }
 
-    .filter-bar.scrolled {
-      background: transparent;
-    }
-
     .filter-row {
       display: flex;
       padding: 4px var(--px);
@@ -197,10 +189,6 @@
       z-index: 99;
       background: var(--bg);
       transition: background 0.4s ease;
-    }
-
-    .filter-bar-mobile.scrolled {
-      background: transparent;
     }
 
     /* 트리거: 2열 그리드 */
@@ -1074,30 +1062,6 @@
       .footer-links { display: none; }
     }
 
-    /* ?ㅽ겕濡????ㅻ뜑 ?띿뒪??媛?낆꽦???꾪븳 釉붾옓 洹몃씪?붿뼵??諛곌꼍 */
-    .header-gradient {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 180px;
-      background: linear-gradient(to bottom, rgba(var(--bg-rgb), 0.95) 0%, rgba(var(--bg-rgb), 0.6) 45%, rgba(var(--bg-rgb), 0) 100%);
-      z-index: 98;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-
-    .header-gradient.scrolled {
-      opacity: 1;
-    }
-
-    .header-gradient.detail-mode {
-      height: 120px;
-    }
-
-
-
     /* MOBILE BURGER & MENU OVERLAY */
     .nav-burger {
       display: none;
@@ -1244,11 +1208,8 @@
 
     /* HEADER: no background band — header text inverts against whatever is behind it */
     nav,
-    nav.scrolled,
     .filter-bar,
-    .filter-bar.scrolled,
     .filter-bar-mobile,
-    .filter-bar-mobile.scrolled,
     .detail-topbar {
       background: transparent;
       mix-blend-mode: difference;
@@ -1261,10 +1222,6 @@
     .about-half.active,
     .detail-back {
       color: var(--fg);
-    }
-
-    .header-gradient {
-      display: none;
     }
 
     /* an open dropdown needs a solid panel to stay readable */
@@ -1739,8 +1696,6 @@
 
 <body>
 
-  <div class="header-gradient" id="header-gradient"></div>
-
   <nav id="main-nav">
     <div class="nav-logo" onclick="showPage('work')" role="link" aria-label="Jaehyun Jeong — Work">
       <svg viewBox="0 0 98.9763 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1971,6 +1926,9 @@
     // Images under /projects are cached for a year (_headers). Each project's image URLs carry a short hash
     // of its info.txt, so when a folder's project changes (new project, swapped folders, edited info),
     // browsers fetch the new images instead of showing the old ones.
+    let socialText;   // about/social.txt is used by both About and the footer: fetch it once
+    const fetchSocial = () => socialText || (socialText = smartFetchText('about/social.txt'));
+
     const mediaVer = {};
     function hashText(t) {
       let h = 5381;
@@ -2000,12 +1958,8 @@
       }
     };
 
-    const mainNav = document.getElementById('main-nav');
-    const headerGradient = document.getElementById('header-gradient');
     const filterBarEl = document.getElementById('filter-bar');
     const filterBarMobile = document.getElementById('filter-bar-mobile');
-    const aboutFilterEl = document.getElementById('about-filter');
-    const aboutFilterMobile = document.getElementById('about-filter-mobile');
     const scrollBtn = document.getElementById('scroll-top-btn');
     const drawer = document.getElementById('detail-drawer');
 
@@ -2046,13 +2000,6 @@
     }
 
     window.addEventListener('scroll', () => {
-      const s = window.scrollY > 10;
-      mainNav.classList.toggle('scrolled', s);
-      headerGradient.classList.toggle('scrolled', s);
-      filterBarEl.classList.toggle('scrolled', s);
-      filterBarMobile.classList.toggle('scrolled', s);
-      aboutFilterEl.classList.toggle('scrolled', s);
-      aboutFilterMobile.classList.toggle('scrolled', s);
       const inDetail = document.getElementById('page-detail').classList.contains('active');
       if (inDetail && window.scrollY > 200) { scrollBtn.classList.add('visible'); positionScrollBtn(); }
       else scrollBtn.classList.remove('visible');
@@ -2063,8 +2010,8 @@
     });
 
     function setFilter(type, value, el) {
-      if (type === 'cat') { activeCat = value; document.querySelectorAll('.filter-row:nth-child(1) .filter-btn').forEach(b => b.classList.remove('active')); }
-      else { activeYear = value; document.querySelectorAll('.filter-row:nth-child(2) .filter-btn').forEach(b => b.classList.remove('active')); }
+      if (type === 'cat') { activeCat = value; document.querySelectorAll('#filter-bar .filter-row:nth-child(1) .filter-btn').forEach(b => b.classList.remove('active')); }
+      else { activeYear = value; document.querySelectorAll('#filter-bar .filter-row:nth-child(2) .filter-btn').forEach(b => b.classList.remove('active')); }
       el.classList.add('active'); renderGridAnimated();
     }
 
@@ -2072,9 +2019,9 @@
     async function initProjects() {
       const grid = document.getElementById('work-grid');
 
-      // 濡쒖뺄 ?뚯씪 ?붾툝?대┃ ?섍꼍??寃쎌슦 寃쎄퀬 硫붿떆吏 ?쒖떆
+      // 로컬 파일 더블클릭 환경일 경우 경고 메시지 표시
       if (window.location.protocol === 'file:') {
-        grid.innerHTML = '<div style="grid-column:1/-1; padding:100px 20px; text-align:center; color:#ff7b72; font-family:var(--font); font-weight:300; line-height:1.6; letter-spacing:0.04em;">?좑툘 蹂댁븞 ?뺤콉?쇰줈 ?명빐 ?꾨줈?앺듃 ?대뜑瑜??쎌뼱?????놁뒿?덈떎.<br><br>?⑥닚 ?대┃?쇰줈 ?댁? 留덉떆怨?<br>VS Code??<b>Live Server</b> ?뺤옣 ?꾨줈洹몃옩???댁슜?섍굅??<b>GitHub Pages</b>???щ젮???뺤씤?댁＜?몄슂!</div>';
+        grid.innerHTML = '<div style="grid-column:1/-1; padding:100px 20px; text-align:center; color:#ff7b72; font-family:var(--font); font-weight:300; line-height:1.6; letter-spacing:0.04em;">⚠️ 보안 정책으로 인해 프로젝트 폴더를 읽어올 수 없습니다.<br><br>파일을 더블 클릭해서 열지 마시고<br>VS Code의 <b>Live Server</b> 확장 프로그램을 이용하거나 <b>GitHub Pages</b>에 올려서 확인해주세요!</div>';
         return;
       }
 
@@ -2209,7 +2156,7 @@
         renderGrid();
         nameCards(true);
         // let the re-created thumbnails decode first (they're cached), so cards don't flash empty
-        const imgs = [...document.querySelectorAll('.work-item img')].slice(0, 12);
+        const imgs = [...document.querySelectorAll('.work-item img:not([loading])')];
         await Promise.race([Promise.all(imgs.map(i => i.decode().catch(() => { }))), new Promise(r => setTimeout(r, 300))]);
       });
       vt.ready.catch(() => { });          // skipped (e.g. tab hidden): the DOM still updates
@@ -2224,14 +2171,14 @@
       const filtered = works.filter(w => (activeCat === 'all' || (activeCat === 'AI' ? !!w.ai : catList(w).some(c => c.toUpperCase() === activeCat.toUpperCase()))) && (activeYear === 'all' || w.year === activeYear));
       if (!filtered.length) { grid.innerHTML = '<div class="no-results">No projects found.</div>'; return; }
 
-      filtered.forEach(w => {
+      filtered.forEach((w, n) => {
         const item = document.createElement('div');
         item.className = 'work-item'; item.style.background = w.color; item.dataset.uid = w.uid;
 
         // 썸네일 처리: .jpg -> .png -> .gif 시도, 전부 없으면 화면에서 숨김
         item.innerHTML = `
       <div class="thumb-placeholder">
-        <img src="projects/${w.dirYear}/${w.id}/thumbnail.jpg?v=${verOf(w.dirYear, w.id)}" alt="${escHtml(w.thumbTitle)}" style="width:100%; height:100%; object-fit:cover; display:block;" 
+        <img ${n < 6 ? '' : 'loading="lazy" '}src="projects/${w.dirYear}/${w.id}/thumbnail.jpg?v=${verOf(w.dirYear, w.id)}" alt="${escHtml(w.thumbTitle)}" style="width:100%; height:100%; object-fit:cover; display:block;" 
              onerror="window.fallbackMedia(this, '${w.dirYear}', '${w.id}', 'thumb')">
       </div>
       <div class="work-item-overlay">
@@ -2263,7 +2210,11 @@
       return { left, right, width };
     }
 
+    const workGrid = document.getElementById('work-grid');
+    let fittedWidth = 0;               // grid width the titles were last fitted at (0 = not fitted)
     function fitOverlayTitles() {
+      fittedWidth = workGrid.clientWidth;
+      if (!fittedWidth) return;        // hidden: widths read as 0; the observer below refits once shown
       const INNER = 100 - 2 * 2.4, MAX = 60, MIN = 12;   // MAX keeps 2–3 letter titles inside the 4:3 card
       document.querySelectorAll('.overlay-title').forEach(t => {
         if (!t.dataset.text) t.dataset.text = t.textContent;
@@ -2277,7 +2228,7 @@
           const f = Math.min(MAX, fit);
           t.style.setProperty('--fit', f.toFixed(2));
           t.style.marginLeft = `${-ink.left}em`;                     // ink starts on the padding line
-          t.innerHTML = `<span class="ln-clip"><span class="ln-in">${t.dataset.text}</span></span>`;
+          t.innerHTML = `<span class="ln-clip"><span class="ln-in">${escHtml(t.dataset.text)}</span></span>`;
         }
       });
     }
@@ -2292,7 +2243,7 @@
       const inner = t.clientWidth;
 
       // measure each word and a space at BASE
-      t.innerHTML = words.map(w => `<span class="w" style="white-space:nowrap">${w}</span>`).join('<span class="sp"> </span>');
+      t.innerHTML = words.map(w => `<span class="w" style="white-space:nowrap">${escHtml(w)}</span>`).join('<span class="sp"> </span>');
       const ww = [...t.querySelectorAll('.w')].map(e => e.getBoundingClientRect().width);
       const sp = t.querySelector('.sp') ? t.querySelector('.sp').getBoundingClientRect().width : 0;
       const lineW = (a, b) => ww.slice(a, b).reduce((x, y) => x + y, 0) + sp * (b - a - 1);
@@ -2323,7 +2274,7 @@
       if (!best) { best = { lines: [[0, n]], fit: BASE * inner / lineW(0, n) }; }
 
       t.style.setProperty('--fit', best.fit.toFixed(2));
-      t.innerHTML = best.lines.map(([a, b]) => `<span class="ln-clip"><span class="ln">${words.slice(a, b).join(' ')}</span></span>`).join('');
+      t.innerHTML = best.lines.map(([a, b]) => `<span class="ln-clip"><span class="ln">${escHtml(words.slice(a, b).join(' '))}</span></span>`).join('');
       const em = parseFloat(getComputedStyle(t).fontSize);
       t.querySelectorAll('.ln').forEach(ln => {
         const ink = inkOf(ln.textContent, t);
@@ -2336,9 +2287,14 @@
         if (chars > 1 && textW < inner) ln.style.letterSpacing = `calc(-0.04em + ${(inner - textW) / (chars - 1)}px)`;
       });
     }
-    document.fonts && document.fonts.ready.then(() => { if (document.querySelector('.overlay-title')) fitOverlayTitles(); });
     let fitTimer;
-    window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitOverlayTitles, 150); });
+    const scheduleFit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitOverlayTitles, 150); };
+    // grid width changes only (not the mobile address bar resizing the height); also fires when Work is shown again
+    new ResizeObserver(() => { if (workGrid.clientWidth && workGrid.clientWidth !== fittedWidth) scheduleFit(); }).observe(workGrid);
+    if (document.fonts) {
+      document.fonts.ready.then(fitOverlayTitles);
+      document.fonts.addEventListener('loadingdone', scheduleFit);   // font subsets arrive on demand
+    }
 
     function closeMobileMenuAndShowPage(page) {
       document.getElementById('mobile-menu').classList.remove('open');
@@ -2346,6 +2302,7 @@
     }
 
     function showPage(page, opts = {}) {
+      if (page !== 'detail') mediaRun++;
       if (!opts.silent) {
         if (page === 'work') trackView('/work', 'Work');
         if (page === 'about') trackView(`/about/${aboutTab === 'timeline' ? 'timeline' : 'overview'}`, `About – ${aboutTab === 'timeline' ? 'Timeline' : 'Overview'}`);
@@ -2364,20 +2321,16 @@
       }
 
       if (page === 'work') {
-        headerGradient.classList.remove('detail-mode');
         filterBarEl.style.display = ''; filterBarMobile.style.display = '';
         drawer.classList.remove('visible'); drawer.classList.remove('open');
         document.querySelector('main').style.marginTop = '';
         scrollBtn.classList.remove('visible'); window.scrollTo(0, 0);
-        mainNav.classList.remove('scrolled'); filterBarEl.classList.remove('scrolled'); filterBarMobile.classList.remove('scrolled');
       } else if (page === 'detail') {
-        headerGradient.classList.add('detail-mode');
         filterBarEl.style.display = 'none'; filterBarMobile.style.display = 'none';
         drawer.classList.add('visible');
         document.querySelector('main').style.marginTop = 'var(--nav-h)';
         positionScrollBtn();
       } else {
-        headerGradient.classList.remove('detail-mode');
         filterBarEl.style.display = 'none'; filterBarMobile.style.display = 'none';
         drawer.classList.remove('visible'); drawer.classList.remove('open');
         document.querySelector('main').style.marginTop = '';
@@ -2391,8 +2344,7 @@
     //   App Store(https://apps...)     -> text stays as written, the URL in brackets is the link
     // An item with no URL stays plain text. Commas inside the brackets are not separators.
     function linkToHtml(val) {
-      const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      const a = (url, label) => `<a class="about-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+      const a = (url, label) => `<a class="about-link" href="${escHtml(url)}" target="_blank" rel="noopener">${escHtml(label)}</a>`;
       const items = []; let depth = 0, cur = '';
       for (const ch of String(val || '')) {
         if (ch === '(' || ch === '（') depth++;
@@ -2404,7 +2356,7 @@
         const m = it.match(/^(.*?)\s*[(（]\s*(https?:\/\/[^\s)）]+)\s*[)）]$/i);
         if (m && m[1]) return a(m[2], m[1]);
         if (/^https?:\/\/\S+$/i.test(it)) return a(it, it.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''));
-        return esc(it);
+        return escHtml(it);
       }).join(', ');
     }
 
@@ -2426,9 +2378,11 @@
         .join('');
     }
 
+    let mediaRun = 0;   // bumped on every screen change; an older project's loader sees it and stops
     async function showDetail(uid, opts = {}) {
       const w = works.find(x => x.uid === uid);
       if (!w) return;
+      const run = ++mediaRun;
 
       document.getElementById('drawer-project-title').textContent = w.title || '';
       document.getElementById('drawer-toggle-label').textContent = 'View details';
@@ -2474,17 +2428,25 @@
         return el;
       }
 
-      async function loadNext(i, failCount = 0) {
-        if (i > 100 || failCount >= 5) return; // 상한선 (연속 5번 없으면 중단)
-        const found = await findMedia(i);
-        if (found) addMedia(found);
-        loadNext(i + 1, found ? 0 : failCount + 1); // 찾으면 카운트 리셋, 못 찾으면 증가
+      // Look a few numbers ahead at once, but append strictly in order. Stops after 5 missing in a row.
+      async function loadFrom(start) {
+        const queue = [];
+        let ask = start, misses = 0;
+        while (run === mediaRun) {
+          while (queue.length < 4 && ask <= 100) queue.push(findMedia(ask++));
+          if (!queue.length) return;
+          const found = await queue.shift();
+          if (run !== mediaRun) return;
+          if (found) { addMedia(found); misses = 0; }
+          else if (++misses >= 5) return;
+        }
       }
 
       // Hero morph (MOTION 2): wait briefly for the first image so the thumbnail can turn into it.
       let next = 1;
       if (opts.hero) {
         const first = await Promise.race([findMedia(1), new Promise(r => setTimeout(() => r(null), 700))]);
+        if (run !== mediaRun) return;
         if (first) {
           const el = addMedia(first);
           if (el.tagName === 'IMG') await Promise.race([el.decode().catch(() => { }), new Promise(r => setTimeout(r, 500))]);
@@ -2492,7 +2454,7 @@
           next = 2;
         }
       }
-      loadNext(next);
+      loadFrom(next);
 
       if (!isPopState) {
         history.pushState({ page: 'detail', uid }, '', '#detail-' + uid);
@@ -2756,7 +2718,7 @@
           }
         });
         try {
-          (await smartFetchText('about/social.txt')).split('\n').forEach(line => {
+          (await fetchSocial()).split('\n').forEach(line => {
             const i = line.indexOf(':');
             if (i > -1) aboutData.social[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
           });
@@ -2964,7 +2926,7 @@
 
       let instagram = '', behance = '', gmail = '';
       try {
-        const text = await smartFetchText('about/social.txt');
+        const text = await fetchSocial();
         text.split('\n').forEach(line => {
           const colonIdx = line.indexOf(':');
           if (colonIdx === -1) return;

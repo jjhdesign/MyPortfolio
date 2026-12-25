@@ -92,18 +92,26 @@
   // mouse drag → horizontal scroll (touch/trackpad already scroll natively)
   function enableDrag(scroller) {
     if (!scroller) return;
-    let startX = 0, startLeft = 0, dragging = false, moved = false;
-    scroller.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      dragging = true; moved = false; startX = e.clientX; startLeft = scroller.scrollLeft;
-    });
-    window.addEventListener('pointermove', e => {
-      if (!dragging) return;
+    let startX = 0, startLeft = 0, moved = false;
+    const move = e => {
       const dx = e.clientX - startX;
       if (Math.abs(dx) > 3) { moved = true; scroller.classList.add('dragging'); }
       scroller.scrollLeft = startLeft - dx;
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      scroller.classList.remove('dragging');
+    };
+    // window listeners exist only while dragging, so re-rendered scrollers leave nothing behind
+    scroller.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      moved = false; startX = e.clientX; startLeft = scroller.scrollLeft;
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
     });
-    window.addEventListener('pointerup', () => { dragging = false; scroller.classList.remove('dragging'); });
     scroller.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
   }
 
